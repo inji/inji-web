@@ -192,6 +192,11 @@ public class StepDef {
 		Assert.assertTrue(homePage.isNoIssuerFoundMessageDisplayed());
 	}
 
+	@Then("User verify home page direction is rtl")
+	public void verifyHomePageDirectionIsRtl() {
+		Assert.assertEquals("rtl", homePage.getHomePageDirection());
+	}
+
 	@Then("User verify home screens in arabic")
 	public void user_verify_home_screens_in_arabic() {
 		Assert.assertEquals(homePage.isHomePageTextDisplayed(), InjiWebConstants.HomePageTextInArabic);

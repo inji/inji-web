@@ -64,6 +64,15 @@ public class HomePage extends BasePage {
 				"Verify home page main container is displayed");
 	}
 
+	public String getHomePageDirection() {
+		By layout = By.xpath("//div[@data-testid='Home-Page-Container']/ancestor::div[@dir][1]");
+		return new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()))
+				.until(webDriver -> {
+					String direction = webDriver.findElement(layout).getAttribute("dir");
+					return "rtl".equals(direction) ? direction : null;
+				});
+	}
+
 	public boolean isAboutDisplayed() {
 		return isElementIsVisible(driver,
 				By.xpath("//*[@data-testid='Header-Menu-AboutInji']"),

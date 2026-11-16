@@ -25,8 +25,10 @@ Feature: Inji web homepage testing
   Scenario: Verify the Inji web homepage in arabic
     Given User gets the title of the page
     Then User validate the title of the page
-    And User verify that inji web logo is displayed
-    And User verify that langauge button is displayed
+    Then User click on continue as guest
+    And User click on arabic langauge
+    And User verify home screens in arabic
+    And User verify home page direction is rtl
 
   @smoke @verifyingHomepageInMultipleTabs
   Scenario: Verify the Inji web homepage in multitabs
