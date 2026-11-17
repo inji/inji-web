@@ -3,22 +3,24 @@ package stepdefinitions;
 
 import io.cucumber.java.en.Then;
 
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.openqa.selenium.WebDriver;
 import pages.HomePage;
 import pages.SetNetwork;
 import pages.SunbirdCredentials;
 import utils.BaseTest;
+import utils.DownloadedFileContext;
 
+import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 import utils.ExtentReportManager;
 import com.aventstack.extentreports.Status;
 import com.aventstack.extentreports.ExtentTest;
 
 import utils.InjiWebConfigManager;
+import utils.InjiWebConstants;
 import utils.InjiWebUtil;
 import utils.testdatamanager.PolicyManager;
+import models.Policy;
 
 import java.io.IOException;
 
@@ -59,6 +61,7 @@ public class StepDefSunbirdCredentials {
 
 	@Then("User click on sunbird rc insurance verifiable credential button")
 	public void user_click_on_sunbird_rc_insurance_verifiable_credential_button() {
+		DownloadedFileContext.clear();
 		sunbirdCredentials.clickOnSunbirdInsurance();
 	}
 
@@ -126,8 +129,8 @@ public class StepDefSunbirdCredentials {
 		sunbirdCredentials.clickOnDownloadSunbird();
 	}
 
-	@Then("User verify pdf is downloaded for Insurance")
-	public String user_verify_pdf_is_downloaded_for_insurance() throws Exception {
+	@Then("User verify Insurance PDF contains policy details and validity {string}")
+	public void user_verify_insurance_pdf_contains_policy_details_and_validity(String validity) throws Exception {
 		String pdfName = sunbirdCredentials.pdfNameInsurance;
 		File pdfFile;
 		if (BaseTest.isBrowserStackRunEnabled()) {
@@ -140,11 +143,16 @@ public class StepDefSunbirdCredentials {
 		} else {
 			pdfFile = waitForDownloadedFile(pdfName, BasePage.getConfiguredWaitTimeInSeconds());
 		}
+		DownloadedFileContext.setDownloadedFile(pdfFile);
 
-		PDDocument document = PDDocument.load(pdfFile);
-
-		PDFTextStripper stripper = new PDFTextStripper();
-		return stripper.getText(document);
+		String pdfText = InjiWebUtil.extractPdfText(pdfFile);
+		Policy policy = PolicyManager.getCurrentPolicy();
+		assertNotNull(policy, "No policy is assigned to the Sunbird scenario");
+		assertTrue(pdfText.contains(policy.getName()), "Insurance PDF name does not match the issued policy");
+		assertTrue(pdfText.contains(policy.getPolicyNumber()), "Insurance PDF policy number does not match the issued policy");
+		assertTrue(pdfText.contains(policy.getDob()), "Insurance PDF DOB does not match the issued policy");
+		assertTrue(pdfText.contains(String.format(InjiWebConstants.InsurancePdfVerificationLimitFormat, validity)),
+				"Insurance PDF verification limit does not match the selected validity");
 	}
 
 	private File waitForDownloadedFile(String fileName, int timeoutSeconds) {

@@ -545,20 +545,59 @@ public class HomePage extends BasePage {
 	}
 
 	public void enterConsentValidityAsCustom(String string) {
-		enterText(driver,
-				By.xpath("//*[@data-testid='CustomExpiryTimesContent-Times-Value']"), string,
-				"Enter custom consent validity value");
+		By locator = By.xpath("//input[@data-testid='CustomExpiryTimesContent-Times-Value']");
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()));
+		WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+		input.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+		// The controlled input replaces an empty value with 0; wait for that update before typing.
+		wait.until(ExpectedConditions.attributeToBe(locator, "value", "0"));
+		wait.until(ExpectedConditions.visibilityOfElementLocated(locator))
+				.sendKeys(Keys.chord(Keys.CONTROL, "a"), string);
+		wait.until(ExpectedConditions.attributeToBe(locator, "value", string));
+		logStep("Enter custom consent validity value [value: " + string + "]", locator);
+	}
+
+	public String getCustomValidityValue() {
+		return getElementAttribute(driver,
+				By.xpath("//input[@data-testid='CustomExpiryTimesContent-Times-Value']"), "value");
 	}
 
 	public void clickOnProccedCustomButton() {
 		clickOnElement(driver,
-				By.xpath("(//*[@data-testid='DataShareFooter-Success-Button'])[2]"),
+				By.xpath("//div[@data-testid='DataShareFooter-Outer-Container-custom-expiry-modal']//button[@data-testid='DataShareFooter-Success-Button']"),
 				"Click 'Proceed' button for custom consent validity");
 	}
 
-	public void clickOnProccedConsentButton() {
+	public void waitForCustomValidityDialogToClose() {
+		new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()))
+				.until(ExpectedConditions.invisibilityOfElementLocated(
+						By.xpath("//div[@data-testid='DataShareFooter-Outer-Container-custom-expiry-modal']")));
+	}
+
+	public String getInvalidCustomValidityMessage() {
+		By invalidValidityToast = By.id("max-verification-exceed");
+		isElementIsVisible(driver, invalidValidityToast, "Verify invalid custom validity toast is displayed");
+		return getElementText(driver, invalidValidityToast);
+	}
+
+	public boolean isCustomValidityDialogDisplayed() {
+		return isElementIsVisible(driver,
+				By.xpath("//input[@data-testid='CustomExpiryTimesContent-Times-Value']"),
+				"Verify custom validity dialog is displayed");
+	}
+
+	public void closeInvalidCustomValidityMessage() {
 		clickOnElement(driver,
-				By.xpath("(//*[@data-testid='DataShareFooter-Success-Button'])[1]"),
+				By.cssSelector("#max-verification-exceed .Toastify__close-button"),
+				"Dismiss invalid validity toast");
+		new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()))
+				.until(ExpectedConditions.invisibilityOfElementLocated(By.id("max-verification-exceed")));
+	}
+
+	public void clickOnProccedConsentButton() {
+		waitForCustomValidityDialogToClose();
+		clickOnElement(driver,
+				By.xpath("//div[@data-testid='DataShareFooter-Outer-Container-data-share-expiry-modal']//button[@data-testid='DataShareFooter-Success-Button']"),
 				"Click 'Proceed' button to confirm consent");
 	}
 

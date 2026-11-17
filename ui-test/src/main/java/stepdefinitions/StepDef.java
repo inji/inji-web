@@ -26,6 +26,7 @@ import utils.InjiWebConfigManager;
 import utils.InjiWebConstants;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 import java.io.IOException;
@@ -600,6 +601,33 @@ public class StepDef {
 	public void use_click_on_proceed_button() {
 		homePage.clickOnProccedCustomButton();
 		homePage.clickOnProccedConsentButton();
+	}
+
+	@Then("User verify custom validity input value is {string}")
+	public void user_verify_custom_validity_input_value_is(String value) {
+		assertEquals(homePage.getCustomValidityValue(), value, "Custom validity input did not retain the entered value");
+	}
+
+	@Then("User click on proceed button in custom validity dialog")
+	public void user_click_on_proceed_button_in_custom_validity_dialog() {
+		homePage.clickOnProccedCustomButton();
+	}
+
+	@Then("User verify invalid custom validity message displayed")
+	public void user_verify_invalid_custom_validity_message_displayed() {
+		assertTrue(homePage.getInvalidCustomValidityMessage().contains(InjiWebConstants.InvalidCustomValidityMessage),
+				"Expected invalid validity message was not displayed");
+	}
+
+	@Then("User verify custom validity dialog is still displayed")
+	public void user_verify_custom_validity_dialog_is_still_displayed() {
+		assertTrue(homePage.isCustomValidityDialogDisplayed(), "Custom validity dialog closed for invalid value");
+		assertFalse(driver.getCurrentUrl().contains("/authorize"), "Issuer authorization started for invalid validity");
+	}
+
+	@Then("User close the invalid custom validity message")
+	public void user_close_the_invalid_custom_validity_message() {
+		homePage.closeInvalidCustomValidityMessage();
 	}
 
 	@Then("User verifies home screen in Portuguese")

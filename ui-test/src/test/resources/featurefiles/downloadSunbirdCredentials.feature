@@ -12,6 +12,18 @@ Feature: Login using Sunbird Credentials
     And User click on sunbird rc insurance verifiable credential button
     Then User click on data share content validity
     Then User click on select custom validity button
+    Then user enter validity for data share content "0"
+    And User verify custom validity input value is "0"
+    And User click on proceed button in custom validity dialog
+    Then User verify invalid custom validity message displayed
+    And User verify custom validity dialog is still displayed
+    And User close the invalid custom validity message
+    Then user enter validity for data share content "51"
+    And User verify custom validity input value is "51"
+    And User click on proceed button in custom validity dialog
+    Then User verify invalid custom validity message displayed
+    And User verify custom validity dialog is still displayed
+    And User close the invalid custom validity message
     Then user enter validity for data share content "<Validity>"
     Then Use click on proceed button
     And User enter the policy number "<invalid policy number>"
@@ -37,12 +49,18 @@ Feature: Login using Sunbird Credentials
     And User enter the date of birth
     And User click on login button
     Then User verify Download Success text displayed
-    And User verify pdf is downloaded for Insurance
+    And User verify Insurance PDF contains policy details and validity "<Validity>"
     And User verify go home button
+    When User opens inji verify in new tab
+    And User uploads the downloaded Sunbird insurance PDF to Inji Verify
+    Then Inji Verify accepts the uploaded credential
+    When User refreshes Inji Verify for another upload
+    And User uploads the downloaded Sunbird insurance PDF to Inji Verify
+    Then Inji Verify rejects the exhausted credential
 
     Examples:
      | Validity | invalid policy number | invalid full name | invalid date of birth |
-     |3| 1207202 | Invalid Name | 1990-01-01 |
+     |1| 1207202 | Invalid Name | 1990-01-01 |
 
   @smoke @VerifyAndDownloadVcViaSunbirdLife @NeedsPolicy
   Scenario Outline: download vc via sunbird life
