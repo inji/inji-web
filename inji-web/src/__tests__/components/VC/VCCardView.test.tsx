@@ -791,6 +791,8 @@ describe('VCCardView Component', () => {
     });
 
     it('should show an error when checking card status fails', async () => {
+        const lastCheckedAt = "2025-10-12T17:00:00.000Z";
+        mockApiResponse({state: RequestStatus.ERROR, status: 500});
         mockApiResponse({state: RequestStatus.ERROR, status: 500});
 
         renderWithProvider(
@@ -798,10 +800,15 @@ describe('VCCardView Component', () => {
                 refreshCredentials={refreshCredentialsMock}
                 credential={{
                     ...mockCredential,
-                    statusChecks: [{purpose: "valid", valid: true}],
-                    lastCheckedAt: "2025-10-20T13:00:00.000Z",
+                    statusChecks: [{purpose: "revocation", valid: false}],
+                    lastCheckedAt,
                 }}
             />
+        );
+
+        expect(screen.getByTestId("credential-status-label")).toHaveTextContent("Revoked");
+        expect(screen.getByTestId("credential-last-checked")).toHaveTextContent(
+            `Last Checked: ${formatLastCheckedAt(lastCheckedAt)}`
         );
 
         fireEvent.click(screen.getByTestId("icon-three-dots-menu"));
@@ -812,6 +819,31 @@ describe('VCCardView Component', () => {
             type: "error",
             testId: "status-failure",
         }));
+
+        expect(screen.getByTestId("credential-status-label")).toHaveTextContent("Revoked");
+        expect(screen.getByTestId("credential-last-checked")).toHaveTextContent(
+            `Last Checked: ${formatLastCheckedAt(lastCheckedAt)}`
+        );
+        expect(mockUseApi.fetchData).toHaveBeenCalledTimes(1);
+
+        await waitFor(() => {
+            expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+        });
+
+        fireEvent.click(screen.getByTestId("icon-three-dots-menu"));
+        fireEvent.click(screen.getByTestId("menu-item-check-status"));
+
+        await waitFor(() => {
+            expect(mockUseApi.fetchData).toHaveBeenCalledTimes(2);
+        });
+        expect(mockUseApi.fetchData).toHaveBeenLastCalledWith({
+            apiConfig: api.fetchWalletCredentialStatus,
+            url: expect.stringContaining("wallets/faa0e18f-0935-4fab-8ab3-0c546c0ca714/credentials/cred-1/status"),
+            headers: expect.objectContaining({
+                "Accept-Language": "en",
+                "Content-Type": "application/json",
+            }),
+        });
     });
 
     it('should call delete API when clicked on delete option in delete menu and confirmed it', () => {
