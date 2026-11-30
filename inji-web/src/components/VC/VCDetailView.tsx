@@ -21,11 +21,11 @@ export function VCDetailView(props: Readonly<{
     const {t} = useTranslation('StoredCards', {
         keyPrefix: "cardView"
     })
-    const supportsStatus = hasCredentialStatus(props.credential) && !!props.onCheckStatus;
+    const showStatusBar = hasCredentialStatus(props.credential) && !!props.onCheckStatus;
 
     return <Modal isOpen={!!props.previewContent}
                   onClose={props.onClose}
-                  action={supportsStatus ? undefined : <ResponsiveIconButtonWithText text={t('download')}
+                  action={showStatusBar ? undefined : <ResponsiveIconButtonWithText text={t('download')}
                                                         icon={<DownloadIcon
                                                             testId={"icon-download"}
                                                         />}
@@ -36,7 +36,7 @@ export function VCDetailView(props: Readonly<{
                   testId={"vc-card-detail-view"}
                   titleTestId={"credential-type-display-name"}
     >
-        {supportsStatus ? (
+        {showStatusBar ? (
             <CredentialPreviewStatusBar
                 statusChecks={props.credential.statusChecks}
                 lastCheckedAt={props.credential.lastCheckedAt}

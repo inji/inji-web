@@ -1,7 +1,7 @@
 import React from "react";
 import {IoInformationCircleOutline} from "react-icons/io5";
 
-export function StatusInformationButton(props: Readonly<{
+export function InfoIconButton(props: Readonly<{
     testId: string;
     label: string;
     open: boolean;

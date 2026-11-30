@@ -124,7 +124,7 @@ export const StoredCardsPage: React.FC = () => {
     }
 
     const applyCredentialStatus = (credentialId: string, status: CredentialStatusResponse) => {
-        const merge = (items: WalletCredential[]) =>
+        const updateStatus = (items: WalletCredential[]) =>
             items.map((credential) =>
                 credential.credentialId === credentialId
                     ? {
@@ -135,8 +135,8 @@ export const StoredCardsPage: React.FC = () => {
                     }
                     : credential
             );
-        setCredentials(merge);
-        setFilteredCredentials(merge);
+        setCredentials(updateStatus);
+        setFilteredCredentials(updateStatus);
     };
 
     const loader =

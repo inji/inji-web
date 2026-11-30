@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {StatusInformationButton} from "../Common/Buttons/StatusInformationButton";
+import {InfoIconButton} from "../Common/Buttons/InfoIconButton";
 import {useAnchoredPopup} from "../../hooks/useAnchoredPopup";
 import {VCStyles} from "../VC/VCStyles";
 import {StatusInformationDropdown} from "./StatusInformationDropdown";
@@ -10,7 +10,7 @@ export function StatusInformationControl(props: Readonly<{testId: string}>) {
 
     return (
         <div className={VCStyles.cardView.statusInfoWrap}>
-            <StatusInformationButton
+            <InfoIconButton
                 testId={props.testId}
                 label={t("status.informationTitle")}
                 className={VCStyles.cardView.statusInfoButton}

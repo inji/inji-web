@@ -587,13 +587,12 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                   type="button"
                 >
                   <svg
-                    color="#707070"
+                    color="var(--iw-color-grayMedium)"
                     data-testid="icon-three-dots-menu"
                     fill="none"
                     height="20"
                     stroke="currentColor"
                     stroke-width="0"
-                    style="color: rgb(112, 112, 112);"
                     viewBox="0 0 15 15"
                     width="20"
                     xmlns="http://www.w3.org/2000/svg"
@@ -662,13 +661,12 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                   type="button"
                 >
                   <svg
-                    color="#707070"
+                    color="var(--iw-color-grayMedium)"
                     data-testid="icon-three-dots-menu"
                     fill="none"
                     height="20"
                     stroke="currentColor"
                     stroke-width="0"
-                    style="color: rgb(112, 112, 112);"
                     viewBox="0 0 15 15"
                     width="20"
                     xmlns="http://www.w3.org/2000/svg"

@@ -18,7 +18,7 @@ export const EllipsisMenu = ({menuItems, testId, disabled = false}: EllipsisMenu
             triggerComponent={
                 <RxDotsHorizontal
                     size={20}
-                    color={disabled ? "var(--iw-color-grayLight)" : "#707070"}
+                    color={disabled ? "var(--iw-color-grayLight)" : "var(--iw-color-grayMedium)"}
                     data-testid={"icon-three-dots-menu"}
                 />
             }

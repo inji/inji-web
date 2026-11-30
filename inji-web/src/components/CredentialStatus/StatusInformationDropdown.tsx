@@ -4,7 +4,7 @@ import {CredentialCardStatus} from "../../utils/credentialStatus";
 import {VCStyles} from "../VC/VCStyles";
 import {CredentialStatusIcon} from "./CredentialStatusIcon";
 
-const POPUP_STATUSES: CredentialCardStatus[] = ["valid", "pending", "expired", "suspended", "revoked"];
+const STATUS_INFORMATION_ENTRIES: CredentialCardStatus[] = ["valid", "pending", "expired", "suspended", "revoked"];
 
 export function StatusInformationDropdown(props: Readonly<{
     id: string;
@@ -28,7 +28,7 @@ export function StatusInformationDropdown(props: Readonly<{
             <div className={VCStyles.cardView.statusInfoPopupBody}>
                 <p className={VCStyles.cardView.statusInfoTitle}>{t("status.informationTitle")}</p>
                 <div>
-                    {POPUP_STATUSES.map((status) => (
+                    {STATUS_INFORMATION_ENTRIES.map((status) => (
                         <div key={status} className={VCStyles.cardView.statusInfoItem}>
                             <div className="flex items-center gap-1.5">
                                 <CredentialStatusIcon status={status} testId={`credential-status-popup-icon-${status}`}/>

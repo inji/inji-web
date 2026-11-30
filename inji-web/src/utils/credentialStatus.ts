@@ -13,8 +13,7 @@ export function resolveCredentialStatus(
     isExpired?: boolean | null,
     lastCheckedAt?: string | null
 ): CredentialCardStatus | null {
-    const hasStatusFields = statusChecks !== undefined || lastCheckedAt !== undefined || isExpired !== undefined;
-    if (!hasStatusFields) {
+    if (!hasCredentialStatus({statusChecks, lastCheckedAt, isExpired})) {
         return null;
     }
 
