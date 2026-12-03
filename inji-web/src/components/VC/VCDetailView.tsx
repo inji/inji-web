@@ -5,7 +5,10 @@ import React from "react";
 import {ResponsiveIconButtonWithText} from "../Common/Buttons/ResponsiveIconButtonWithText";
 import {DownloadIcon} from "../Common/Icons/DownloadIcon";
 import {useTranslation} from "react-i18next";
-import {CredentialPreviewStatusBar} from "../CredentialStatus/CredentialPreviewStatusBar";
+import {
+    CredentialPreviewStatusBar,
+    PreviewPendingAction,
+} from "../CredentialStatus/CredentialPreviewStatusBar";
 import {hasCredentialStatus} from "../../utils/credentialStatus";
 
 
@@ -15,7 +18,7 @@ export function VCDetailView(props: Readonly<{
     onDownload: () => Promise<void>,
     onCheckStatus?: () => void,
     onDelete?: () => void,
-    checkingStatus?: boolean,
+    pendingAction?: PreviewPendingAction,
     credential: WalletCredential
 }>) {
     const {t} = useTranslation('StoredCards', {
@@ -46,7 +49,7 @@ export function VCDetailView(props: Readonly<{
                 }}
                 onCheckStatus={props.onCheckStatus!}
                 onDelete={props.onDelete}
-                checkingStatus={props.checkingStatus}
+                pendingAction={props.pendingAction}
             >
                 <PDFViewer
                     previewContent={props.previewContent}

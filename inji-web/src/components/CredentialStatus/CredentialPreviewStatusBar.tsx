@@ -4,12 +4,15 @@ import {RiDeleteBin6Line} from "react-icons/ri";
 import {CredentialStatusCheck} from "../../types/data";
 import {formatPreviewLastChecked} from "../../utils/dateUtils";
 import {resolveCredentialStatus} from "../../utils/credentialStatus";
+import {GradientOutlineButton} from "../Common/Buttons/GradientOutlineButton";
 import {DownloadIcon} from "../Common/Icons/DownloadIcon";
 import {ReloadIcon} from "../Common/Icons/ReloadIcon";
 import {VCStyles} from "../VC/VCStyles";
 import {CredentialStatusIcon} from "./CredentialStatusIcon";
 import {CredentialStatusLoading} from "./CredentialStatusLoading";
 import {StatusInformationControl} from "./StatusInformationControl";
+
+export type PreviewPendingAction = "download" | "checkStatus" | "delete";
 
 export function CredentialPreviewStatusBar(props: Readonly<{
     statusChecks?: CredentialStatusCheck[] | null;
@@ -18,7 +21,7 @@ export function CredentialPreviewStatusBar(props: Readonly<{
     onDownload: () => void;
     onCheckStatus: () => void;
     onDelete?: () => void;
-    checkingStatus?: boolean;
+    pendingAction?: PreviewPendingAction;
     children: React.ReactNode;
 }>) {
     const {t, i18n} = useTranslation("StoredCards", {keyPrefix: "cardView"});
@@ -26,6 +29,11 @@ export function CredentialPreviewStatusBar(props: Readonly<{
     const lastChecked = props.lastCheckedAt
         ? formatPreviewLastChecked(props.lastCheckedAt, i18n.language)
         : "";
+    const pendingAction = props.pendingAction;
+    const isCheckingStatus = pendingAction === "checkStatus";
+    const isDeleting = pendingAction === "delete";
+    const isDownloading = pendingAction === "download";
+    const actionsDisabled = pendingAction != null;
 
     const keepPreviewOpen = (event: React.SyntheticEvent) => {
         event.stopPropagation();
@@ -33,30 +41,30 @@ export function CredentialPreviewStatusBar(props: Readonly<{
 
     const renderActionButtons = () => (
         <>
-            <button
-                type="button"
-                className={VCStyles.cardView.previewActionButton}
-                data-testid="btn-preview-download"
+            <GradientOutlineButton
+                testId="btn-preview-download"
+                title={t("download")}
+                icon={<DownloadIcon testId="icon-preview-download"/>}
+                iconTestId="icon-preview-download"
+                disabled={actionsDisabled}
+                loading={isDownloading}
                 onClick={(event) => {
                     keepPreviewOpen(event);
                     props.onDownload();
                 }}
-            >
-                <DownloadIcon gradient testId="icon-preview-download"/>
-                <span className={VCStyles.cardView.previewActionLabel}>{t("download")}</span>
-            </button>
-            <button
-                type="button"
-                className={VCStyles.cardView.previewActionButton}
-                data-testid="btn-preview-check-status"
+            />
+            <GradientOutlineButton
+                testId="btn-preview-check-status"
+                title={t("status.check")}
+                icon={<ReloadIcon testId="icon-preview-check-status"/>}
+                iconTestId="icon-preview-check-status"
+                disabled={actionsDisabled}
+                loading={isCheckingStatus}
                 onClick={(event) => {
                     keepPreviewOpen(event);
                     props.onCheckStatus();
                 }}
-            >
-                <ReloadIcon gradient testId="icon-preview-check-status"/>
-                <span className={VCStyles.cardView.previewActionLabel}>{t("status.check")}</span>
-            </button>
+            />
         </>
     );
 
@@ -65,18 +73,18 @@ export function CredentialPreviewStatusBar(props: Readonly<{
             return null;
         }
         return (
-            <button
-                type="button"
-                className={VCStyles.cardView.previewDeleteButton}
-                data-testid="btn-preview-delete"
+            <GradientOutlineButton
+                testId="btn-preview-delete"
+                title={t("menu.delete")}
+                variant="danger"
+                icon={<RiDeleteBin6Line size={16}/>}
+                disabled={actionsDisabled}
+                loading={isDeleting}
                 onClick={(event) => {
                     keepPreviewOpen(event);
                     props.onDelete?.();
                 }}
-            >
-                <RiDeleteBin6Line size={16} aria-hidden="true"/>
-                <span>{t("menu.delete")}</span>
-            </button>
+            />
         );
     };
 
@@ -84,13 +92,13 @@ export function CredentialPreviewStatusBar(props: Readonly<{
         <div
             className={VCStyles.cardView.previewLayout}
             data-testid="credential-preview-status"
-            aria-busy={props.checkingStatus || undefined}
+            aria-busy={actionsDisabled || undefined}
             onClick={keepPreviewOpen}
         >
             <div className={VCStyles.cardView.previewStatusHeader}>
                 <div className="min-w-0 flex-1">
                     <div className={VCStyles.cardView.previewStatusLine} role="status">
-                        {props.checkingStatus ? (
+                        {isCheckingStatus ? (
                             <CredentialStatusLoading testId="credential-preview-status-loader"/>
                         ) : (
                             <div className="flex items-center gap-1.5">

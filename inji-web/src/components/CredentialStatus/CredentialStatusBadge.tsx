@@ -23,18 +23,22 @@ export function CredentialStatusBadge(props: Readonly<{
 
     return (
         <div data-testid="credential-status" role="status" aria-busy={props.checkingStatus || undefined}>
-            {props.checkingStatus ? (
-                <CredentialStatusLoading testId="credential-status-loader"/>
-            ) : status && (
+            {(props.checkingStatus || status) && (
                 <div className={`${VCStyles.cardView.statusRow} justify-between`}>
-                    <CredentialStatusIcon status={status} testId="credential-status-icon"/>
-                    <span
-                        className={VCStyles.cardView.statusLabel}
-                        data-testid="credential-status-label"
-                    >
-                        {t(`status.${status}`)}
-                    </span>
-                    <StatusInformationControl testId="credential-status-info"/>
+                    {props.checkingStatus ? (
+                        <CredentialStatusLoading testId="credential-status-loader"/>
+                    ) : status && (
+                        <>
+                            <CredentialStatusIcon status={status} testId="credential-status-icon"/>
+                            <span
+                                className={VCStyles.cardView.statusLabel}
+                                data-testid="credential-status-label"
+                            >
+                                {t(`status.${status}`)}
+                            </span>
+                            <StatusInformationControl testId="credential-status-info"/>
+                        </>
+                    )}
                 </div>
             )}
             {lastChecked && (
