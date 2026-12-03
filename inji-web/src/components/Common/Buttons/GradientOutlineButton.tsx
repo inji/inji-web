@@ -10,7 +10,6 @@ export type GradientOutlineButtonProps = {
     title: string;
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
     icon: React.ReactElement;
-    /** `gradient` = orange→purple (default). `danger` = red. */
     variant?: GradientOutlineButtonVariant;
     className?: string;
     iconTestId?: string;
