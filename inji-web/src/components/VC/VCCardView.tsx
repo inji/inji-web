@@ -273,7 +273,7 @@ export function VCCardView(props: Readonly<{
                           onDownload={() => runMenuAction(download)}
                           onCheckStatus={checkStatus}
                           onDelete={!isOvpFlow ? handleDelete : undefined}
-                          checkingStatus={isCheckingStatus}
+                          pendingAction={isCheckingStatus ? "checkStatus" : showDeleteConfirmation ? "delete" : isActionPending ? "download" : undefined }
                           credential={{
                               ...props.credential,
                               statusChecks: statusOverride?.statusChecks ?? props.credential.statusChecks,

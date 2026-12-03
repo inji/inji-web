@@ -212,6 +212,33 @@
     background-clip: padding-box, border-box;
   }
 
+  /**
+   * Fills a brand-bordered control with the full brand gradient on hover/focus.
+   * Pair with .iw-brand-hover-fill-label for gradient → white text.
+   */
+  .iw-brand-hover-fill {
+    transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  }
+
+  .iw-brand-hover-fill:hover,
+  .iw-brand-hover-fill:focus-visible {
+    background: var(--iw-gradient-brand-horizontal) padding-box,
+      var(--iw-gradient-brand-horizontal) border-box;
+    background-clip: padding-box, border-box;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(91, 3, 173, 0.18);
+  }
+
+  .iw-brand-hover-fill:hover .iw-brand-hover-fill-label,
+  .iw-brand-hover-fill:focus-visible .iw-brand-hover-fill-label {
+    background: none;
+    background-image: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
   .iw-scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: #CBD5E1 transparent;

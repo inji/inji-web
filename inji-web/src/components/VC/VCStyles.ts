@@ -6,8 +6,8 @@ export const VCStyles = {
         logo: "w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0",
         credentialName:
             "text-sm font-semibold text-iw-title break-words leading-snug",
-        statusRow: "box-border inline-flex min-w-[108px] shrink-0 flex-center items-center gap-1 rounded-full border border-iw-grayLight px-2 text-black font-bold",
-        statusLoading: "inline-flex items-center gap-1.5 text-sm font-medium text-iw-grayMedium",
+        statusRow: "box-border inline-flex h-7 min-w-[108px] shrink-0 items-center gap-1 rounded-full border border-iw-grayLight px-2 text-black font-bold",
+        statusLoading: "inline-flex items-center gap-1.5 text-sm font-medium leading-none text-iw-grayMedium",
         statusLabel: "min-w-0 flex-1 truncate text-[12px] leading-none text-[#000000]",
         statusInfoButton: "inline-flex h-4 w-4 shrink-0 items-center justify-center border-0 bg-transparent p-0 leading-none mt-2",
         statusInfoWrap: "relative shrink-0",
@@ -19,16 +19,16 @@ export const VCStyles = {
         statusInfoItem: "border-t border-iw-borderLight py-3 first:border-t-0 first:pt-1",
         statusInfoItemTitle: "text-sm font-semibold leading-none text-[#000000]",
         statusInfoItemBody: "mt-1 text-xs font-normal leading-5 text-iw-subTitle",
-        lastChecked: "text-xs text-iw-subTitle leading-tight mt-1",
+        lastChecked: "mt-1 text-xs leading-tight text-[#666666]",
         actionsContainer: "flex flex-row items-center flex-shrink-0",
         downloadIcon: "h-25 w-25",
         menuIcon: "m-1",
         previewLayout: "flex h-full min-h-0 flex-1 flex-col gap-3",
         previewStatusHeader:
             "mx-2.5 mt-1 flex shrink-0 items-start justify-between gap-3 sm:items-center sm:rounded-md sm:border sm:border-iw-borderGrayLight sm:px-4 sm:py-3",
-        previewStatusLine: "flex flex-wrap items-center gap-1.5 text-sm text-iw-title",
+        previewStatusLine: "flex min-h-7 flex-wrap items-center gap-1.5 text-sm text-iw-title",
         previewStatusPrefix: "text-[#666666]",
-        previewLastChecked: "mt-1 text-xs leading-5 text-iw-subTitle",
+        previewLastChecked: "mt-1 text-xs leading-5 text-[#666666]",
         previewHeaderActions: "flex shrink-0 flex-wrap items-center gap-2",
         previewPanel:
             "mx-2.5 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] sm:border-0 sm:bg-transparent sm:rounded-none",
@@ -38,10 +38,5 @@ export const VCStyles = {
         previewActionsDesktop: "hidden shrink-0 flex-wrap items-center gap-2 sm:flex",
         previewDeleteMobile: "shrink-0 sm:hidden",
         previewDeleteDesktop: "mx-2.5 mb-2 hidden shrink-0 justify-end sm:flex",
-        previewActionButton:
-            "border-iw-brand-gradient inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold sm:flex-initial sm:px-4 sm:py-2",
-        previewActionLabel: "bg-iw-brand-horizontal bg-clip-text text-transparent",
-        previewDeleteButton:
-            "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--iw-color-red)] px-3 py-2 text-sm font-semibold text-[var(--iw-color-red)]",
     }
 }

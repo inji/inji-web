@@ -130,7 +130,7 @@ describe('VCDetailView', () => {
       <VCDetailView
         {...mockProps}
         onCheckStatus={jest.fn()}
-        checkingStatus
+        pendingAction="checkStatus"
         credential={{
           ...mockCredential,
           statusChecks: [{purpose: "revocation", valid: false}],
@@ -142,6 +142,51 @@ describe('VCDetailView', () => {
     expect(screen.getByTestId("credential-preview-status-loader")).toHaveTextContent("Loading Status");
     expect(screen.queryByTestId("credential-preview-status-label")).not.toBeInTheDocument();
     expect(screen.getByTestId("credential-preview-last-checked")).toBeInTheDocument();
+    expect(screen.getAllByTestId("btn-preview-check-status")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-download")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-check-status-loader")[0]).toBeInTheDocument();
+  });
+
+  it('should disable preview action buttons while deleting', () => {
+    render(
+      <VCDetailView
+        {...mockProps}
+        onCheckStatus={jest.fn()}
+        onDelete={jest.fn()}
+        pendingAction="delete"
+        credential={{
+          ...mockCredential,
+          statusChecks: [{purpose: "revocation", valid: false}],
+          lastCheckedAt: new Date(2025, 9, 20, 18, 30, 0).toISOString(),
+        }}
+      />
+    );
+
+    expect(screen.getAllByTestId("btn-preview-delete")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-check-status")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-download")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-delete-loader")[0]).toBeInTheDocument();
+  });
+
+  it('should disable preview action buttons while downloading', () => {
+    render(
+      <VCDetailView
+        {...mockProps}
+        onCheckStatus={jest.fn()}
+        onDelete={jest.fn()}
+        pendingAction="download"
+        credential={{
+          ...mockCredential,
+          statusChecks: [{purpose: "revocation", valid: false}],
+          lastCheckedAt: new Date(2025, 9, 20, 18, 30, 0).toISOString(),
+        }}
+      />
+    );
+
+    expect(screen.getAllByTestId("btn-preview-delete")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-check-status")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-download")[0]).toBeDisabled();
+    expect(screen.getAllByTestId("btn-preview-download-loader")[0]).toBeInTheDocument();
   });
 
   it('should show valid status in the preview when there is no status list', () => {
