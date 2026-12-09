@@ -20,7 +20,6 @@ import { useLocation } from "react-router-dom";
 import { Pages } from "../../utils/constants";
 import {CredentialStatusBadge} from "../CredentialStatus/CredentialStatusBadge";
 import {hasCredentialStatus} from "../../utils/credentialStatus";
-import {useCredentialCardActions} from "./CredentialCardActionsLock";
 
 export function VCCardView(props: Readonly<{
     credential: WalletCredential,
@@ -45,7 +44,7 @@ export function VCCardView(props: Readonly<{
     const statusApi = useApi<CredentialStatusResponse>()
     const location = useLocation();
     const isOvpFlow = location.pathname.includes(Pages.AUTHORIZE);
-    const cardActions = useCredentialCardActions();
+    const isActionBusyRef = useRef(false);
     
     useEffect(() => {
         setStatusOverride(null);
@@ -130,22 +129,19 @@ export function VCCardView(props: Readonly<{
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
-    const actionsDisabled = isActionPending || isCheckingStatus || (cardActions?.locked ?? false);
+    const actionsDisabled = isActionPending || isCheckingStatus;
 
     const runExclusiveAction = async (setBusy: (busy: boolean) => void, action: () => Promise<void>) => {
-        if (isActionPending || isCheckingStatus) {
+        if (isActionBusyRef.current || isActionPending || isCheckingStatus) {
             return;
         }
-        const acquired = cardActions ? cardActions.tryAcquire() : true;
-        if (!acquired) {
-            return;
-        }
+        isActionBusyRef.current = true;
         setBusy(true);
         try {
             await action();
         } finally {
+            isActionBusyRef.current = false;
             setBusy(false);
-            cardActions?.release();
         }
     };
 
