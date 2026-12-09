@@ -1,6 +1,6 @@
 Feature: OIDC Login for InjiWeb
 
-  @oidcLogin @walletCreation
+  @smoke @oidcLogin @walletCreation
   Scenario Outline: User first time login with OIDC using various passcode attempts
     When user performs token-based login using Gmail refresh token
     Then user verifies the submit button is not enabled
