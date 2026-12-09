@@ -69,6 +69,11 @@ public class StepDefVpVerification {
 		vpVerificationPage.clickOnTrustVerifier();
 	}
 
+	@When("User declines the wallet verifier request")
+	public void user_declines_the_wallet_verifier_request() {
+		vpVerificationPage.clickOnDeclineButton();
+	}
+
 	@Then("User selects the {string} credential for verification")
 	public void user_selects_the_credential_for_verification(String credentialName) {
 		vpVerificationPage.selectCredentialForVerification(credentialName);
@@ -86,6 +91,13 @@ public class StepDefVpVerification {
 		assertEquals(vpVerificationPage.getVerificationResultMessage().trim(),
 				InjiWebConstants.VpVerificationSuccessMessage,
 				"VP verification result message did not match.");
+	}
+
+	@Then("Verify Inji Verify displays the VP request rejection error")
+	public void verify_inji_verify_displays_the_vp_request_rejection_error() {
+		assertEquals(vpVerificationPage.getRequestFailureAlertMessage().trim(),
+				InjiWebConstants.VpVerificationRequestFailedMessage,
+				"Request failure alert message did not match.");
 	}
 
 	@When("User uploads the downloaded Sunbird insurance PDF to Inji Verify")

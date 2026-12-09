@@ -50,6 +50,7 @@ public class InjiWebConstants {
 	public static final String userResetInfo1 = "Reset your wallet to regain access and re-download your cards.";
 	public static final String MisMatchError = "Passcodes do not match. Please ensure both passcode fields match exactly. Re-enter and try again.";
 	public static final String VpVerificationSuccessMessage = "Congratulations, the given credential is valid!";
+	public static final String VpVerificationRequestFailedMessage = "The wallet declined the request or does not have the requested credentials. Please try again.";
 	public static final String InvalidCustomValidityMessage = "Please enter a valid expiry number above zero. The maximum limit is 50 to control verification attempts.";
 	public static final String InjiVerifyExhaustedCredentialErrorCode = "resource_not_found";
 	public static final String InjiVerifyVerificationFailedHeading = "Verification Failed";
