@@ -10,6 +10,7 @@ import io.cucumber.java.en.When;
 import io.mosip.testrig.apirig.utils.NotificationListener;
 import org.junit.Assert;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
 import com.aventstack.extentreports.ExtentTest;
@@ -30,6 +31,7 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.Set;
 
@@ -39,6 +41,7 @@ public class StepDef {
 	private FaqPage faqPage;
 	private SetNetwork setNetwork;
 	private WebDriver driver;
+	private String firstTabHandle;
 	String pageTitle;
 	ExtentTest test = ExtentReportManager.getTest();
 
@@ -383,14 +386,29 @@ public class StepDef {
 
 	@Then("User open new tab")
 	public void user_open_new_tab() {
-		((JavascriptExecutor) baseTest.getDriver()).executeScript("window.open('" + baseTest.url + "')");
+		firstTabHandle = driver.getWindowHandle();
+		Set<String> previousHandles = driver.getWindowHandles();
+		((JavascriptExecutor) driver).executeScript("window.open(arguments[0], '_blank')", baseTest.url);
+		String newTabHandle = new WebDriverWait(driver, Duration.ofSeconds(InjiWebConfigManager.getWaitTimeInSeconds()))
+				.until(d -> d.getWindowHandles().stream()
+						.filter(handle -> !previousHandles.contains(handle))
+						.findFirst().orElse(null));
+		driver.switchTo().window(newTabHandle);
+	}
 
-		Set<String> allWindowHandles = baseTest.getDriver().getWindowHandles();
+	@Then("User switch to first tab")
+	public void user_switch_to_first_tab() {
+		assertTrue(firstTabHandle != null && driver.getWindowHandles().contains(firstTabHandle),
+				"Original browser tab was not found");
+		driver.switchTo().window(firstTabHandle);
+	}
 
-		if (allWindowHandles.size() >= 2) {
-			String secondWindowHandle = allWindowHandles.toArray(new String[0])[1];
-			baseTest.getDriver().switchTo().window(secondWindowHandle);
-		}
+	@Then("User verify logged-out landing page")
+	public void user_verify_logged_out_landing_page() {
+		new WebDriverWait(driver, Duration.ofSeconds(InjiWebConfigManager.getWaitTimeInSeconds()))
+				.until(d -> "/".equals(URI.create(d.getCurrentUrl()).getPath())
+						&& d.findElements(By.cssSelector("[data-testid='HomeBanner-Content']"))
+								.stream().anyMatch(element -> element.isDisplayed()));
 	}
 
 	@Then("User verify About inji open")
