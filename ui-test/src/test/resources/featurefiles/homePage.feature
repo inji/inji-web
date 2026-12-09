@@ -30,7 +30,7 @@ Feature: Inji web homepage testing
     And User verify home screens in arabic
     And User verify home page direction is rtl
 
-  @smoke @verifyingHomepageInMultipleTabs
+  @smoke @oidcLogin @verifyingHomepageInMultipleTabs @preResetPasscode
   Scenario: Verify authentication state across multiple tabs
     When user performs token-based login using Gmail refresh token
     And user enters the passcode "123456"
