@@ -10,6 +10,7 @@ import io.cucumber.java.en.When;
 import io.mosip.testrig.apirig.utils.NotificationListener;
 import org.junit.Assert;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
 import com.aventstack.extentreports.ExtentTest;
@@ -26,9 +27,11 @@ import utils.InjiWebConfigManager;
 import utils.InjiWebConstants;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.Set;
 
@@ -38,6 +41,7 @@ public class StepDef {
 	private FaqPage faqPage;
 	private SetNetwork setNetwork;
 	private WebDriver driver;
+	private String firstTabHandle;
 	String pageTitle;
 	ExtentTest test = ExtentReportManager.getTest();
 
@@ -190,6 +194,11 @@ public class StepDef {
 	@Then("User Verify the no issuer found message")
 	public void user_verify_the_no_issuer_found_message() {
 		Assert.assertTrue(homePage.isNoIssuerFoundMessageDisplayed());
+	}
+
+	@Then("User verify home page direction is rtl")
+	public void verifyHomePageDirectionIsRtl() {
+		Assert.assertEquals("rtl", homePage.getHomePageDirection());
 	}
 
 	@Then("User verify home screens in arabic")
@@ -377,14 +386,29 @@ public class StepDef {
 
 	@Then("User open new tab")
 	public void user_open_new_tab() {
-		((JavascriptExecutor) baseTest.getDriver()).executeScript("window.open('" + baseTest.url + "')");
+		firstTabHandle = driver.getWindowHandle();
+		Set<String> previousHandles = driver.getWindowHandles();
+		((JavascriptExecutor) driver).executeScript("window.open(arguments[0], '_blank')", baseTest.url);
+		String newTabHandle = new WebDriverWait(driver, Duration.ofSeconds(InjiWebConfigManager.getWaitTimeInSeconds()))
+				.until(d -> d.getWindowHandles().stream()
+						.filter(handle -> !previousHandles.contains(handle))
+						.findFirst().orElse(null));
+		driver.switchTo().window(newTabHandle);
+	}
 
-		Set<String> allWindowHandles = baseTest.getDriver().getWindowHandles();
+	@Then("User switch to first tab")
+	public void user_switch_to_first_tab() {
+		assertTrue(firstTabHandle != null && driver.getWindowHandles().contains(firstTabHandle),
+				"Original browser tab was not found");
+		driver.switchTo().window(firstTabHandle);
+	}
 
-		if (allWindowHandles.size() >= 2) {
-			String secondWindowHandle = allWindowHandles.toArray(new String[0])[1];
-			baseTest.getDriver().switchTo().window(secondWindowHandle);
-		}
+	@Then("User verify logged-out landing page")
+	public void user_verify_logged_out_landing_page() {
+		new WebDriverWait(driver, Duration.ofSeconds(InjiWebConfigManager.getWaitTimeInSeconds()))
+				.until(d -> "/".equals(URI.create(d.getCurrentUrl()).getPath())
+						&& d.findElements(By.cssSelector("[data-testid='HomeBanner-Content']"))
+								.stream().anyMatch(element -> element.isDisplayed()));
 	}
 
 	@Then("User verify About inji open")
@@ -595,6 +619,33 @@ public class StepDef {
 	public void use_click_on_proceed_button() {
 		homePage.clickOnProccedCustomButton();
 		homePage.clickOnProccedConsentButton();
+	}
+
+	@Then("User verify custom validity input value is {string}")
+	public void user_verify_custom_validity_input_value_is(String value) {
+		assertEquals(homePage.getCustomValidityValue(), value, "Custom validity input did not retain the entered value");
+	}
+
+	@Then("User click on proceed button in custom validity dialog")
+	public void user_click_on_proceed_button_in_custom_validity_dialog() {
+		homePage.clickOnProccedCustomButton();
+	}
+
+	@Then("User verify invalid custom validity message displayed")
+	public void user_verify_invalid_custom_validity_message_displayed() {
+		assertTrue(homePage.getInvalidCustomValidityMessage().contains(InjiWebConstants.InvalidCustomValidityMessage),
+				"Expected invalid validity message was not displayed");
+	}
+
+	@Then("User verify custom validity dialog is still displayed")
+	public void user_verify_custom_validity_dialog_is_still_displayed() {
+		assertTrue(homePage.isCustomValidityDialogDisplayed(), "Custom validity dialog closed for invalid value");
+		assertFalse(driver.getCurrentUrl().contains("/authorize"), "Issuer authorization started for invalid validity");
+	}
+
+	@Then("User close the invalid custom validity message")
+	public void user_close_the_invalid_custom_validity_message() {
+		homePage.closeInvalidCustomValidityMessage();
 	}
 
 	@Then("User verifies home screen in Portuguese")

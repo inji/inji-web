@@ -3,19 +3,25 @@ package pages;
 import base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.remote.LocalFileDetector;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.BaseTest;
 import utils.ExtentReportManager;
 import utils.InjiWebConfigManager;
+import utils.InjiWebConstants;
 
+import java.io.File;
 import java.time.Duration;
 import java.util.Set;
 
 public class VpVerificationPage extends BasePage {
 	private final WebDriver driver;
+	private String lastUploadError;
 
 	public VpVerificationPage(WebDriver driver) {
 		this.driver = driver;
@@ -78,6 +84,11 @@ public class VpVerificationPage extends BasePage {
 	public void clickOnTrustVerifier() {
 		By trustVerifierButton = By.xpath("//button[@data-testid='btn-trust-verifier']");
 		clickOnElement(driver, trustVerifierButton, "Click on 'Yes, I trust this Verifier' button");
+	}
+
+	public void clickOnDeclineButton() {
+		By declineButton = By.xpath("//button[@data-testid='verifier-decline-button']");
+		clickOnElement(driver, declineButton, "Click on 'Decline' in the wallet verifier request");
 	}
 
 	public void selectCredentialForVerification(String credentialName) {
@@ -153,8 +164,73 @@ public class VpVerificationPage extends BasePage {
 				"Verify VP verification success icon is displayed in inji verify");
 	}
 
+	public String getRequestFailureAlertMessage() {
+		By requestFailureAlertMessage = By.id("alert-message");
+		isElementIsVisible(driver, requestFailureAlertMessage, "Verify VP request failure alert is displayed");
+		return getElementText(driver, requestFailureAlertMessage);
+	}
+
 	public String getVerificationResultMessage() {
 		By verificationResultMessage = By.id("vc-result-display-message");
 		return getElementText(driver, verificationResultMessage);
+	}
+
+	public void uploadCredentialPdf(File pdf) {
+		By uploadTab = By.id("upload-qr-code-tab");
+		By uploadInput = By.id("upload-qr");
+		By verificationResultMessage = By.id("vc-result-display-message");
+		By alertMessage = By.id("alert-message");
+
+		lastUploadError = null;
+		refreshForAnotherUpload();
+		if (BaseTest.isBrowserStackRunEnabled() && driver instanceof RemoteWebDriver) {
+			((RemoteWebDriver) driver).setFileDetector(new LocalFileDetector());
+		}
+		clickOnElement(driver, uploadTab, "Open credential upload tab");
+		for (int attempt = 1; attempt <= 3; attempt++) {
+			try {
+				WebElement input = new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()))
+						.until(ExpectedConditions.presenceOfElementLocated(uploadInput));
+				input.sendKeys(pdf.getAbsolutePath());
+				break;
+			} catch (StaleElementReferenceException e) {
+				if (attempt == 3) {
+					throw e;
+				}
+			}
+		}
+		new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds() * 2L))
+				.ignoring(StaleElementReferenceException.class)
+				.until(d -> {
+					for (WebElement error : d.findElements(alertMessage)) {
+						if (error.isDisplayed() && !error.getText().trim().isEmpty()) {
+							lastUploadError = error.findElement(By.xpath("../..")).getText();
+							return true;
+						}
+					}
+					return d.findElements(verificationResultMessage).stream().anyMatch(WebElement::isDisplayed);
+				});
+	}
+
+	public void refreshForAnotherUpload() {
+		driver.navigate().refresh();
+		By uploadTab = By.id("upload-qr-code-tab");
+		waitUntilElementEnabled(driver, uploadTab, getConfiguredWaitTimeInSeconds());
+		logStep("Refresh Inji Verify for another upload");
+	}
+
+	public String getUploadFailureDetails() {
+		By verificationFailedHeading = By.xpath("//h3[normalize-space(.)='"
+				+ InjiWebConstants.InjiVerifyVerificationFailedHeading + "']");
+		By verificationFailureReason = By
+				.xpath("//p[span[normalize-space(.)='" + InjiWebConstants.InjiVerifyFailureReasonLabel + "']]");
+
+		if (lastUploadError != null) {
+			return lastUploadError;
+		}
+		new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds() * 2L))
+				.until(ExpectedConditions.visibilityOfElementLocated(verificationFailedHeading));
+		isElementIsVisible(driver, verificationFailureReason, "Verify upload failure reason is displayed");
+		return getElementText(driver, verificationFailureReason);
 	}
 }

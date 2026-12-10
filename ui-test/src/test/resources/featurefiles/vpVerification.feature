@@ -1,7 +1,7 @@
 Feature: OVP verification using inji verify
 
   @oidcLogin @preResetPasscode @NeedsPolicy @verifyingVpVerification @mutatesWalletCards
-  Scenario Outline: Verify OVP verification using inji verify for Sunbird Credentials
+  Scenario Outline: Verify OVP verification using inji verify for Sunbird Credentials after declining the wallet request once
     When user performs token-based login using Gmail refresh token
     And user enters the passcode "<initialPasscode>"
     And user click on submit button
@@ -24,6 +24,15 @@ Feature: OVP verification using inji verify
     And User selects configured inji web wallet in verifier
     And User click on wallet proceed button
     And User click on trust verifier
+    And User declines the wallet verifier request
+    Then Verify Inji Verify displays the VP request rejection error
+    When User click on vp verification tab
+    And User click on request verifiable credentials button
+    And User uncheck MOSIP ID
+    And User select Health Insurance
+    And User click on open wallet button
+    And User selects configured inji web wallet in verifier
+    And User click on wallet proceed button
     And User selects the "Health Insurance" credential for verification
     And User clicks consent and share button
     Then VP result is posted back to inji verify successfully

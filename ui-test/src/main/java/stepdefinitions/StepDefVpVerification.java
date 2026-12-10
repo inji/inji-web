@@ -7,6 +7,7 @@ import org.openqa.selenium.WebDriver;
 
 import pages.VpVerificationPage;
 import utils.BaseTest;
+import utils.DownloadedFileContext;
 import utils.InjiWebConstants;
 
 import static org.testng.Assert.assertEquals;
@@ -68,6 +69,11 @@ public class StepDefVpVerification {
 		vpVerificationPage.clickOnTrustVerifier();
 	}
 
+	@When("User declines the wallet verifier request")
+	public void user_declines_the_wallet_verifier_request() {
+		vpVerificationPage.clickOnDeclineButton();
+	}
+
 	@Then("User selects the {string} credential for verification")
 	public void user_selects_the_credential_for_verification(String credentialName) {
 		vpVerificationPage.selectCredentialForVerification(credentialName);
@@ -85,5 +91,36 @@ public class StepDefVpVerification {
 		assertEquals(vpVerificationPage.getVerificationResultMessage().trim(),
 				InjiWebConstants.VpVerificationSuccessMessage,
 				"VP verification result message did not match.");
+	}
+
+	@Then("Verify Inji Verify displays the VP request rejection error")
+	public void verify_inji_verify_displays_the_vp_request_rejection_error() {
+		assertEquals(vpVerificationPage.getRequestFailureAlertMessage().trim(),
+				InjiWebConstants.VpVerificationRequestFailedMessage,
+				"Request failure alert message did not match.");
+	}
+
+	@When("User uploads the downloaded Sunbird insurance PDF to Inji Verify")
+	public void user_uploads_the_downloaded_sunbird_insurance_pdf() {
+		vpVerificationPage.uploadCredentialPdf(DownloadedFileContext.getDownloadedFile());
+	}
+
+	@Then("Inji Verify accepts the uploaded credential")
+	public void inji_verify_accepts_the_uploaded_credential() {
+		assertEquals(vpVerificationPage.getVerificationResultMessage().trim(),
+				InjiWebConstants.VpVerificationSuccessMessage,
+				"First upload was not valid");
+	}
+
+	@When("User refreshes Inji Verify for another upload")
+	public void user_refreshes_inji_verify_for_another_upload() {
+		vpVerificationPage.refreshForAnotherUpload();
+	}
+
+	@Then("Inji Verify rejects the exhausted credential")
+	public void inji_verify_rejects_the_exhausted_credential() {
+		String details = vpVerificationPage.getUploadFailureDetails();
+		assertTrue(details.contains(InjiWebConstants.InjiVerifyExhaustedCredentialErrorCode),
+				"Expected the second upload to fail with the resource-not-found error, got: " + details);
 	}
 }
