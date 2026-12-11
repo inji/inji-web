@@ -58,11 +58,14 @@ describe('VCDetailView', () => {
     expect(mockProps.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('should call onDownload when download button is clicked', async () => {
+  it('should call onDownload when download button is clicked and hide status when unavailable', async () => {
     render(<VCDetailView {...mockProps} />);
 
-    // 2 buttons with testId 'btn-download' are rendered - 1 for mobile and 1 for desktop which are hidden based on screen size
-    const downloadButton = screen.getAllByTestId('btn-download')[0];
+    expect(screen.queryByTestId('credential-preview-status-label')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('btn-preview-check-status')).not.toBeInTheDocument();
+
+    // 2 buttons with testId 'btn-preview-download' are rendered - 1 for mobile and 1 for desktop which are hidden based on screen size
+    const downloadButton = screen.getAllByTestId('btn-preview-download')[0];
     fireEvent.click(downloadButton);
 
     expect(mockProps.onDownload).toHaveBeenCalledTimes(1);

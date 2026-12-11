@@ -1,10 +1,10 @@
 import React from "react";
 import {useTranslation} from "react-i18next";
-import {RiDeleteBin6Line} from "react-icons/ri";
 import {CredentialStatusCheck} from "../../types/data";
 import {formatPreviewLastChecked} from "../../utils/dateUtils";
 import {resolveCredentialStatus} from "../../utils/credentialStatus";
-import {GradientOutlineButton} from "../Common/Buttons/GradientOutlineButton";
+import {BorderedButton} from "../Common/Buttons/BorderedButton";
+import {DeleteIcon} from "../Common/Icons/DeleteIcon";
 import {DownloadIcon} from "../Common/Icons/DownloadIcon";
 import {ReloadIcon} from "../Common/Icons/ReloadIcon";
 import {VCStyles} from "../VC/VCStyles";
@@ -19,7 +19,7 @@ export function CredentialPreviewStatusBar(props: Readonly<{
     lastCheckedAt?: string | null;
     isExpired?: boolean | null;
     onDownload: () => void;
-    onCheckStatus: () => void;
+    onCheckStatus?: () => void;
     onDelete?: () => void;
     pendingAction?: PreviewPendingAction;
     children: React.ReactNode;
@@ -41,11 +41,12 @@ export function CredentialPreviewStatusBar(props: Readonly<{
 
     const renderActionButtons = () => (
         <>
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-preview-download"
                 title={t("download")}
                 icon={<DownloadIcon testId="icon-preview-download"/>}
                 iconTestId="icon-preview-download"
+                className="flex-1 px-3 py-2.5 sm:w-auto sm:flex-initial sm:px-4 sm:py-2"
                 disabled={actionsDisabled}
                 loading={isDownloading}
                 onClick={(event) => {
@@ -53,18 +54,21 @@ export function CredentialPreviewStatusBar(props: Readonly<{
                     props.onDownload();
                 }}
             />
-            <GradientOutlineButton
-                testId="btn-preview-check-status"
-                title={t("status.check")}
-                icon={<ReloadIcon testId="icon-preview-check-status"/>}
-                iconTestId="icon-preview-check-status"
-                disabled={actionsDisabled}
-                loading={isCheckingStatus}
-                onClick={(event) => {
-                    keepPreviewOpen(event);
-                    props.onCheckStatus();
-                }}
-            />
+            {props.onCheckStatus && (
+                <BorderedButton
+                    testId="btn-preview-check-status"
+                    title={t("status.check")}
+                    icon={<ReloadIcon testId="icon-preview-check-status"/>}
+                    iconTestId="icon-preview-check-status"
+                    className="flex-1 px-3 py-2.5 sm:w-auto sm:flex-initial sm:px-4 sm:py-2"
+                    disabled={actionsDisabled}
+                    loading={isCheckingStatus}
+                    onClick={(event) => {
+                        keepPreviewOpen(event);
+                        props.onCheckStatus?.();
+                    }}
+                />
+            )}
         </>
     );
 
@@ -73,11 +77,12 @@ export function CredentialPreviewStatusBar(props: Readonly<{
             return null;
         }
         return (
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-preview-delete"
                 title={t("menu.delete")}
-                variant="danger"
-                icon={<RiDeleteBin6Line size={16}/>}
+                icon={<DeleteIcon testId="icon-preview-delete"/>}
+                iconTestId="icon-preview-delete"
+                className="!w-[130px]"
                 disabled={actionsDisabled}
                 loading={isDeleting}
                 onClick={(event) => {

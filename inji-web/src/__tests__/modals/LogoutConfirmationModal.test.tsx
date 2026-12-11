@@ -197,11 +197,9 @@ describe('LogoutConfirmationModal', () => {
       const stayButton = screen.getByTestId('btn-logout-confirmation-stay');
       expect(stayButton).toHaveClass(
         'w-full',
-        'border',
-        'border-[#951F6F]',
+        'iw-brand-hover-fill',
         'rounded-[8px]',
         'py-2',
-        'text-[#951F6F]',
         'font-montserrat',
         'font-semibold',
         'text-[16px]',
@@ -228,16 +226,14 @@ describe('LogoutConfirmationModal', () => {
   });
 
   describe('Hover Effects', () => {
-    it('should apply correct styles to stay button (no hover effects)', () => {
+    it('should apply the gradient hover fill to stay button', () => {
       render(<LogoutConfirmationModal {...defaultProps} />);
       
       const stayButton = screen.getByTestId('btn-logout-confirmation-stay');
       expect(stayButton).toHaveClass(
         'w-full',
-        'border',
-        'border-[#951F6F]',
+        'iw-brand-hover-fill',
         'rounded-[8px]',
-        'text-[#951F6F]',
         'font-montserrat',
         'font-semibold'
       );

@@ -1,7 +1,8 @@
 import React from 'react';
+import BackArrowIcon from '../../../assets/BackArrowIcon.svg';
 import {BackgroundDecorator} from '../../Common/BackgroundDecorator';
-import {CrossIconButton} from '../../Common/Buttons/CrossIconButton';
-import {BackArrowButton} from "../../Common/Buttons/BackArrowButton";
+import {IconActionButton} from '../../Common/Buttons/IconActionButton';
+import {CrossIcon} from '../../Common/Icons/CrossIcon';
 import {PasscodePageTemplateStyles} from "./PasscodePageTemplateStyles";
 
 interface PasscodePageTemplateProps {
@@ -44,9 +45,11 @@ export const PasscodePageTemplate: React.FC<PasscodePageTemplateProps> = ({
                         {
                             onBack ? (
                                 <div className={PasscodePageTemplateStyles.subTitle.container}>
-                                    <BackArrowButton
+                                    <IconActionButton
                                         onClick={onBack}
-                                        btnClassName={PasscodePageTemplateStyles.subTitle.backArrowButton}
+                                        testId="btn-back-arrow-container"
+                                        className={PasscodePageTemplateStyles.subTitle.backArrowButton}
+                                        icon={<img data-testid="icon-back-arrow" src={BackArrowIcon} alt="Back Arrow"/>}
                                     />
                                     <p
                                         className={PasscodePageTemplateStyles.subTitle.content}
@@ -82,10 +85,12 @@ export const PasscodePageTemplate: React.FC<PasscodePageTemplateProps> = ({
                                     </div>
                                     {onErrorClose && (
                                         <div className={PasscodePageTemplateStyles.closeButtonContainer}>
-                                            <CrossIconButton
+                                            <IconActionButton
                                                 onClick={onErrorClose}
-                                                btnClassName={PasscodePageTemplateStyles.closeButton}
-                                                iconClassName={PasscodePageTemplateStyles.closeIcon}
+                                                testId="btn-close-icon-container"
+                                                ariaLabel="Close"
+                                                className={PasscodePageTemplateStyles.closeButton}
+                                                icon={<CrossIcon className={PasscodePageTemplateStyles.closeIcon}/>}
                                             />
                                         </div>
                                     )}

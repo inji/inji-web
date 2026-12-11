@@ -5,7 +5,8 @@ import { getDirCurrentLanguage } from "../utils/i18n";
 import { ModalStyles } from "./ModalStyles";
 import { WalletCredential } from "../types/data";
 import { RootState } from "../types/redux";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { PDFViewer } from "../components/Preview/PDFViewer";
 import { SpinningLoader } from "../components/Common/SpinningLoader";
 import { useApi } from "../hooks/useApi";
@@ -105,11 +106,12 @@ export function CredentialPreviewModalContent({
                         {credential?.credentialTypeDisplayName}
                     </h1>
                 </div>
-                <CloseIconButton
+                <IconActionButton
                     onClick={handleClose}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="btn-close-credential-preview-modal"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="btn-close-credential-preview-modal"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
 

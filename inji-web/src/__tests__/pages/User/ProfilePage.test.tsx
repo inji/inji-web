@@ -13,11 +13,6 @@ jest.mock('../../../utils/navigationUtils.ts', () => ({
   navigateToUserHome: jest.fn(),
 }));
 mockUseTranslation()
-jest.mock('../../../components/Common/Buttons/NavBackArrowButton.tsx', () => ({
-  NavBackArrowButton: ({ onBackClick }: { onBackClick: () => void }) => (
-    <button onClick={onBackClick}>Back</button>
-  ),
-}));
 jest.mock('../../../components/Common/Buttons/TertiaryButton.tsx', () => ({
   TertiaryButton: ({ onClick }: { onClick: () => void }) => (
     <button onClick={onClick}>Go Home</button>
@@ -87,7 +82,7 @@ describe('ProfilePage', () => {
     mockedUseLocation.mockReturnValue({ state: { from: '/user' } });
 
     renderWithRouter();
-    fireEvent.click(screen.getByText('Back'));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(mockedNavigate).toHaveBeenCalledWith('/user');
   });
@@ -95,7 +90,7 @@ describe('ProfilePage', () => {
   it('navigates to home if no location.state.from', () => {
     renderWithRouter();
 
-    fireEvent.click(screen.getByText('Back'));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(navigateToUserHome).toHaveBeenCalledWith(mockedNavigate);
   });

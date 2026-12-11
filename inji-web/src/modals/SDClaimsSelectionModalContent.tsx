@@ -6,7 +6,8 @@ import { ModalStyles } from "./ModalStyles";
 import { WalletCredential } from "../types/data";
 import { RootState } from "../types/redux";
 import { SolidButton } from "../components/Common/Buttons/SolidButton";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { ClaimLeafRow } from "../components/Common/Input/SdClaims/ClaimLeafRow";
 import { PDFViewer } from "../components/Preview/PDFViewer";
 import { SpinningLoader } from "../components/Common/SpinningLoader";
@@ -199,11 +200,12 @@ export function SDClaimsSelectionModalContent({
                         {readOnly ? t("subtitleReadOnly") : t("subtitle")}
                     </p>
                 </div>
-                <CloseIconButton
+                <IconActionButton
                     onClick={handleClose}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="btn-close-sd-claims-modal"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="btn-close-sd-claims-modal"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
 

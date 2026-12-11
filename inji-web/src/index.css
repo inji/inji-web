@@ -81,6 +81,11 @@
         --iw-color-credentialSelectedBg: #00C950;
         --iw-color-credentialSelectedText: #49CF00;
         --iw-color-paleViolet: #FAF8FF;
+        --iw-gradient-primary: linear-gradient(
+            90deg,
+            var(--iw-color-primary),
+            var(--iw-color-secondary)
+        );
         /* Brand stroke (8 stops, same as border-image / Credential request UI) */
         --iw-gradient-brand-horizontal: linear-gradient(
             90deg,
@@ -189,7 +194,7 @@
 
   .gradient-outline-input:focus-within, .gradient-outline-input:focus {
     outline: none;
-    border-image: linear-gradient(90deg, var(--iw-color-primary), var(--iw-color-secondary)) 1;
+    border-image: var(--iw-gradient-primary) 1;
 
    }
 
@@ -213,17 +218,25 @@
   }
 
   /**
-   * Fills a brand-bordered control with the full brand gradient on hover/focus.
-   * Pair with .iw-brand-hover-fill-label for gradient → white text.
+   * Primary→secondary gradient outline matching SolidButton (from-iw-primary to-iw-secondary).
+   * Fills with the same gradient on hover/focus; pair with .iw-brand-hover-fill-label.
    */
   .iw-brand-hover-fill {
+    border: 2px solid transparent;
+    background: linear-gradient(
+        var(--iw-gradient-brand-border-inner),
+        var(--iw-gradient-brand-border-inner)
+    )
+        padding-box,
+    var(--iw-gradient-primary) border-box;
+    background-clip: padding-box, border-box;
     transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   }
 
   .iw-brand-hover-fill:hover,
   .iw-brand-hover-fill:focus-visible {
-    background: var(--iw-gradient-brand-horizontal) padding-box,
-      var(--iw-gradient-brand-horizontal) border-box;
+    background: var(--iw-gradient-primary) padding-box,
+      var(--iw-gradient-primary) border-box;
     background-clip: padding-box, border-box;
     color: #ffffff;
     box-shadow: 0 4px 10px rgba(91, 3, 173, 0.18);

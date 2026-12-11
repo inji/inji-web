@@ -80,12 +80,6 @@ jest.mock("../../components/Common/SearchBar/SearchBar", () => ({
   ),
 }));
 
-jest.mock("../../components/Common/Buttons/NavBackArrowButton", () => ({
-  NavBackArrowButton: (props: any) => (
-    <button data-testid="mock-nav-back" onClick={props.onBackClick}>Back</button>
-  ),
-}));
-
 jest.mock("../../components/Issuers/TrustRejectionModal", () => ({
   TrustRejectionModal: (props: any) => {
     if (!props.isOpen) return null;

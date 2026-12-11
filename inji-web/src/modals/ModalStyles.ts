@@ -42,14 +42,14 @@ export const ModalStyles = {
         credentialsTitle: "text-iw-mediumGrayText text-[12px] flex items-center justify-center gap-2 font-medium",
         credentialsDescription: "text-iw-header text-[14px] mt-2",
         confirmButton: "text-[13px] h-[47px]",
-        backButton: "text-iw-tertiary text-[13px] font-bold"
+        backButton: "text-[13px] h-[47px] font-bold mt-2"
     },
     leaveConfirmationModal: {
         container: "p-6 text-center",
         title: "text-iw-header font-[600] text-[18px] leading-8",
         description: "text-iw-mediumGrayText text-[14px] my-3",
         leaveButton: "h-[52px] mb-3",
-        goBackButton: "border-2 border-iw-shieldLoadingIcon text-iw-shieldLoadingIcon h-[52px] w-full rounded-xl font-bold"
+        goBackButton: "h-[52px] w-full rounded-xl font-bold"
     },
     credentialRequirementInfoModal: {
         content: "relative flex flex-col p-6 w-full max-w-[440px] pb-8",

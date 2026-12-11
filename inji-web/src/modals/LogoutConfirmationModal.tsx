@@ -1,5 +1,6 @@
 import React from "react";
 import {SolidButton} from "../components/Common/Buttons/SolidButton";
+import {BorderedButton} from "../components/Common/Buttons/BorderedButton";
 import {useTranslation} from "react-i18next";
 import {LogoutConfirmationModalStyles} from "./LogoutConfirmationModalStyles";
 import {ReactComponent as ExitWalletInfoIcon} from "../assets/exit-wallet-info-icon.svg";
@@ -81,17 +82,16 @@ export const LogoutConfirmationModal: React.FC<LogoutConfirmationModalProps> = (
                             fullWidth
                             className={LogoutConfirmationModalStyles.logoutButton}
                         />
-                        <button
-                            type="button"
-                            data-testid={`btn-${testId}-stay`}
+                        <BorderedButton
+                            testId={`btn-${testId}-stay`}
                             onClick={(event: React.MouseEvent) => {
                                 event.stopPropagation();
                                 onStayOnPage();
                             }}
+                            title={t('stayButton')}
+                            fullWidth
                             className={LogoutConfirmationModalStyles.stayButton}
-                        >
-                            {t('stayButton')}
-                        </button>
+                        />
                     </div>
                 </div>
             </div>

@@ -16,22 +16,6 @@ jest.mock("../../modals/ModalWrapper", () => ({
     ),
 }));
 
-jest.mock("../../components/Common/Buttons/CloseIconButton", () => ({
-    CloseIconButton: ({ onClick, btnTestId }: { onClick: () => void; btnTestId?: string }) => (
-        <button type="button" data-testid={btnTestId} onClick={onClick}>
-            Close
-        </button>
-    ),
-}));
-
-jest.mock("../../components/Common/Buttons/BackArrowButton", () => ({
-    BackArrowButton: ({ onClick, btnTestId }: { onClick: () => void; btnTestId?: string }) => (
-        <button type="button" data-testid={btnTestId} onClick={onClick}>
-            Back
-        </button>
-    ),
-}));
-
 describe("MissingClaimsListModal", () => {
     const mockOnBack = jest.fn();
     const defaultProps = {

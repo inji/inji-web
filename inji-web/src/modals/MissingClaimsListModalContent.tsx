@@ -2,7 +2,8 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { MissingClaimsListModalStyles } from "./MissingClaimsListModalStyles";
 import ArrowOpenLeft from "../assets/ArrowOpenLeft.svg";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { formatMissingClaimLabel } from "../utils/dcqlSelectionUtils";
 
 export interface MissingClaimsListModalContentProps {
@@ -19,11 +20,12 @@ export const MissingClaimsListModalContent: React.FC<
     return (
         <div className={styles.wrapper}>
             <div className={styles.closeButtonContainer}>
-                <CloseIconButton
+                <IconActionButton
                     onClick={onBack}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="btn-close-missing-claims-list"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="btn-close-missing-claims-list"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
             <div className={styles.header}>

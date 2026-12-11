@@ -21,9 +21,9 @@ jest.mock('../../../../components/Credentials/SearchCredential', () => ({
     SearchCredential: () => <div data-testid="search-credential" />,
 }));
 
-jest.mock('../../../../components/Common/Buttons/NavBackArrowButton', () => ({
-    NavBackArrowButton: (props: { onBackClick?: () => void }) => (
-        <button data-testid="back-button" onClick={props.onBackClick}>
+jest.mock('../../../../components/Common/Buttons/IconActionButton', () => ({
+    IconActionButton: (props: { onClick?: () => void }) => (
+        <button data-testid="back-button" onClick={props.onClick}>
         Back
         </button>
     ),

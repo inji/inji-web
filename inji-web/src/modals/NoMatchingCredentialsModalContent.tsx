@@ -1,7 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SolidButton } from "../components/Common/Buttons/SolidButton";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { NoMatchingCredentialsModalStyles } from "./NoMatchingCredentialsModalStyles";
 import TrustedIcon from "../assets/TrustedIcon.svg";
 import unknownVerifierLogo from "../assets/unknown_verifier_logo.png";
@@ -46,11 +47,12 @@ export const NoMatchingCredentialsModalContent: React.FC<
     return (
         <div className={styles.wrapper}>
             <div className={styles.closeButtonContainer}>
-                <CloseIconButton
+                <IconActionButton
                     onClick={onClose}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="btn-close-no-matching-credentials"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="btn-close-no-matching-credentials"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
             <div className={styles.headerSection}>

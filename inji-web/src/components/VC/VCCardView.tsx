@@ -185,6 +185,9 @@ export function VCCardView(props: Readonly<{
                 isExpired: status.isExpired,
             });
             props.onStatusUpdated?.(props.credential.credentialId, status);
+            if (isPreviewOpenRef.current) {
+                await preview();
+            }
         },
         statusApi,
         "statusError"

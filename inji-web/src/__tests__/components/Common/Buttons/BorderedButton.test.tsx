@@ -1,7 +1,7 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
 import "@testing-library/jest-dom";
-import {GradientOutlineButton} from "../../../../components/Common/Buttons/GradientOutlineButton";
+import {BorderedButton} from "../../../../components/Common/Buttons/BorderedButton";
 
 const DummyIcon = ({gradient, testId, ...props}: {
     gradient?: boolean;
@@ -10,7 +10,7 @@ const DummyIcon = ({gradient, testId, ...props}: {
     <svg data-testid={testId} data-gradient={gradient ? "true" : "false"} {...props}/>
 );
 
-describe("GradientOutlineButton", () => {
+describe("BorderedButton", () => {
     const onClick = jest.fn();
 
     beforeEach(() => {
@@ -19,7 +19,7 @@ describe("GradientOutlineButton", () => {
 
     it("renders gradient variant with gradient icon and label", () => {
         render(
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-action"
                 title="Download"
                 onClick={onClick}
@@ -33,26 +33,24 @@ describe("GradientOutlineButton", () => {
         expect(screen.getByTestId("icon-action-hover")).toHaveAttribute("data-gradient", "false");
     });
 
-    it("renders danger variant with a single icon", () => {
+    it("renders without an icon when icon is not provided", () => {
         render(
-            <GradientOutlineButton
-                testId="btn-delete"
-                title="Delete"
-                variant="danger"
+            <BorderedButton
+                testId="btn-go-home"
+                title="Go to Home"
                 onClick={onClick}
-                icon={<DummyIcon/>}
-                iconTestId="icon-delete"
+                fullWidth
             />
         );
 
-        expect(screen.getByTestId("btn-delete")).toHaveTextContent("Delete");
-        expect(screen.getByTestId("icon-delete")).toBeInTheDocument();
-        expect(screen.queryByTestId("icon-delete-hover")).not.toBeInTheDocument();
+        const button = screen.getByTestId("btn-go-home");
+        expect(button).toHaveTextContent("Go to Home");
+        expect(button.className).toContain("w-full");
     });
 
     it("calls onClick when pressed", () => {
         render(
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-action"
                 title="Download"
                 onClick={onClick}
@@ -66,7 +64,7 @@ describe("GradientOutlineButton", () => {
 
     it("disables the button and uses gray styles when disabled", () => {
         render(
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-action"
                 title="Check Status"
                 onClick={onClick}
@@ -85,7 +83,7 @@ describe("GradientOutlineButton", () => {
 
     it("shows a loader when loading", () => {
         render(
-            <GradientOutlineButton
+            <BorderedButton
                 testId="btn-action"
                 title="Download"
                 onClick={onClick}
