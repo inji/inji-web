@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import {useNavigate, useLocation} from "react-router-dom";
 import '../../index.css';
 import {useTranslation} from "react-i18next";
+import {FcGoogle} from "react-icons/fc";
 import {BorderedButton} from "../Common/Buttons/BorderedButton";
-import {GoogleSignInButton} from "../Common/Buttons/GoogleSignInButton";
+import {SolidButton} from "../Common/Buttons/SolidButton";
+import {SolidButtonStyles} from "../Common/Buttons/SolidButtonStyles";
 
 interface LoginProps {
   isOpenIdVpLogin?: boolean;
@@ -13,9 +15,12 @@ export const Login: React.FC<LoginProps> = ({ isOpenIdVpLogin = false }) => {
   const { t } = useTranslation("HomePage");
   const navigate = useNavigate();
   const [guestClicked, setGuestClicked] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const location = useLocation();
 
   const handleGoogleLogin = () => {
+      if (isGoogleLoading) return; // guard against double click while redirecting
+      setIsGoogleLoading(true);
       // Use replace() instead of href to prevent adding Google IdP to browser history
       // This way, pressing back won't navigate to Google's OAuth page
       window.location.replace(`${window._env_.MIMOTO_URL}/oauth2/authorize/google`);
@@ -56,7 +61,16 @@ export const Login: React.FC<LoginProps> = ({ isOpenIdVpLogin = false }) => {
           {t(isOpenIdVpLogin ? "Login.loginNoteOVP" : "Login.loginNote")}
         </div >
 
-        <GoogleSignInButton handleGoogleLogin={handleGoogleLogin} loadingText={t("Login.loggingIn")} text={t("Login.loginGoogle")}/>
+        <SolidButton
+          testId="google-login-button"
+          fullWidth
+          onClick={handleGoogleLogin}
+          title={isGoogleLoading ? t("Login.loggingIn") : t("Login.loginGoogle")}
+          icon={<FcGoogle size={24} className="flex-shrink-0" />}
+          className={isGoogleLoading
+            ? `${SolidButtonStyles.googleSignIn} ${SolidButtonStyles.googleSignInLoading}`
+            : SolidButtonStyles.googleSignIn}
+        />
 
         {!isOpenIdVpLogin && (
           <>

@@ -1,7 +1,8 @@
 import React, {Fragment, useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useNavigate} from 'react-router-dom';
-import {NavBackArrowButton} from '../../../components/Common/Buttons/NavBackArrowButton';
+import {IconActionButton} from '../../../components/Common/Buttons/IconActionButton';
+import {NavBackArrowIcon} from '../../../components/Common/Icons/NavBackArrowIcon';
 import {ApiError, CredentialStatusResponse, ErrorType, WalletCredential} from "../../../types/data";
 import {useSelector} from "react-redux";
 import {RootState} from "../../../types/redux";
@@ -213,7 +214,11 @@ export const StoredCardsPage: React.FC = () => {
                 <div className={StoredCardsPageStyles.headerContainer} data-testid={"page-title-container"}>
                     <div className={StoredCardsPageStyles.navContainer}>
                         <div className={StoredCardsPageStyles.navContainer}>
-                            <NavBackArrowButton onBackClick={navigateToHome}/>
+                            <IconActionButton
+                                onClick={navigateToHome}
+                                ariaLabel="Back"
+                                icon={<NavBackArrowIcon/>}
+                            />
                         </div>
                         <div className={StoredCardsPageStyles.titleContainer}>
                             <PageTitle value={t('title')} testId={"stored-credentials"}/>

@@ -69,22 +69,6 @@ jest.mock('../../assets/RedShield.svg', () => 'red-shield-mock.svg');
 jest.mock('../../assets/FullRedShield.svg', () => 'red-shield-mock.svg');
 jest.mock('../../assets/TrustedIcon.svg', () => 'trusted-icon-mock.svg');
 jest.mock('../../assets/unknown_verifier_logo.png', () => 'unknown-verifier-logo-mock.png');
-jest.mock('../../components/Common/Buttons/CloseIconButton', () => ({
-    CloseIconButton: ({ onClick, btnTestId }: { onClick: () => void; btnTestId?: string }) => (
-        <button type="button" data-testid={btnTestId} onClick={onClick}>
-            Close
-        </button>
-    ),
-}));
-
-jest.mock('../../components/Common/Buttons/BackArrowButton', () => ({
-    BackArrowButton: ({ onClick, btnTestId }: { onClick: () => void; btnTestId?: string }) => (
-        <button type="button" data-testid={btnTestId} onClick={onClick}>
-            Back
-        </button>
-    ),
-}));
-
 jest.mock('../../assets/error_message.svg', () => 'error-message-icon-mock.svg');
 
 describe('NoMatchingCredentialsModal', () => {

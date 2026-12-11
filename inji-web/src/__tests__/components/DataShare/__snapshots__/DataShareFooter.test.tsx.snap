@@ -6,30 +6,18 @@ exports[`Testing Layout of the Expiry Footer Check if the layout is matching wit
     class="flex items-center justify-between p-6 rounded-b gap-x-2"
     data-testid="DataShareFooter-Outer-Container"
   >
-    <div
-      class="w-full"
+    <button
+      class="group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold w-full iw-brand-hover-fill"
+      data-testid="DataShareFooter-Cancel-Button"
+      id="DataShareFooter-Cancel-Button"
+      type="button"
     >
-      <div
-        class="bg-gradient-to-r text-center cursor-pointer from-iw-primary to-iw-secondary p-0.5 rounded-lg"
+      <span
+        class="iw-brand-hover-fill-label bg-gradient-to-r from-iw-primary to-iw-secondary bg-clip-text text-transparent"
       >
-        <div
-          class="py-1 px-2 bg-white justify-center center rounded-lg hover:bg-none hover:bg-[#FFF2F2] hover:text-[#E64E4E] undefined"
-        >
-          <button
-            class="w-full text-iw-tertiary font-bold text-[16px] leading-[24px] "
-            data-testid="DataShareFooter-Cancel-Button"
-            id="DataShareFooter-Cancel-Button"
-            type="button"
-          >
-            <span
-              class="inline-block bg-gradient-to-r from-iw-primary to-iw-secondary bg-clip-text text-md font-bold text-transparent"
-            >
-              cancel
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
+        cancel
+      </span>
+    </button>
     <div
       class="w-full"
     >

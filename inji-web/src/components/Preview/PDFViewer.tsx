@@ -25,11 +25,17 @@ export function PDFViewer(props: Readonly<{ previewContent: Blob }>) {
         });
         observer.observe(containerRef.current);
         return () => {
-            // cleanup the observer and URL
+            // cleanup the observer
             observer.disconnect();
-            URL.revokeObjectURL(blobUrl);
         }
     }, []);
+
+    useEffect(() => {
+        // release each object URL when it is replaced or the viewer unmounts
+        return () => {
+            URL.revokeObjectURL(blobUrl);
+        };
+    }, [blobUrl]);
 
     function onDocumentLoadSuccess({numPages}: { numPages: number }) {
         setNumPages(numPages);

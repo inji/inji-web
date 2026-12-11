@@ -1,4 +1,5 @@
 import { SolidButton } from "../components/Common/Buttons/SolidButton";
+import { BorderedButton } from "../components/Common/Buttons/BorderedButton";
 import ShieldIcon from "../assets/Shield-gray.svg";
 import { ModalStyles } from "./ModalStyles";
 
@@ -44,13 +45,14 @@ export function ConsentRequiredModalContent({
                 title={consentButtonTitle}
                 className={styles.confirmButton}
             />
-            <button
-                type="button"
-                className={styles.backButton}
+            
+            <BorderedButton
+                testId="ConsentRequiredModal-BackButton"
                 onClick={() => onBack?.()}
-            >
-                {backButtonTitle}
-            </button>
+                title={backButtonTitle}
+                fullWidth
+                className={styles.backButton}
+            />
         </div>
     );
 }

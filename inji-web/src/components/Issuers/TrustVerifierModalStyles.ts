@@ -17,7 +17,7 @@ export const TrustVerifierModalStyles = {
         buttonsContainer: "flex flex-col w-full max-w-sm sm:max-w-md space-y-3 mt-4 sm:mt-6",
 
         trustButton: `
-            !bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)] 
+            !bg-iw-brand-horizontal 
             !shadow-none hover:opacity-90 !py-3 !font-bold !text-base`,
         noTrustButton: `!py-3`,
         cancelButton: `!text-base              
