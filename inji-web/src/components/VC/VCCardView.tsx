@@ -31,6 +31,7 @@ export function VCCardView(props: Readonly<{
     const [previewContent, setPreviewContent] = useState<Blob>();
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
     const [isCheckingStatus, setIsCheckingStatus] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
     const [isActionPending, setIsActionPending] = useState(false)
     const [statusOverride, setStatusOverride] = useState<Pick<WalletCredential, "statusChecks" | "lastCheckedAt" | "isExpired"> | null>(null)
     const isPreviewOpenRef = useRef(false);
@@ -129,10 +130,10 @@ export function VCCardView(props: Readonly<{
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
-    const actionsDisabled = isActionPending || isCheckingStatus;
+    const actionsDisabled = isActionPending || isCheckingStatus || isDeleting;
 
     const runExclusiveAction = async (setBusy: (busy: boolean) => void, action: () => Promise<void>) => {
-        if (isActionBusyRef.current || isActionPending || isCheckingStatus) {
+        if (isActionBusyRef.current || isActionPending || isCheckingStatus || isDeleting) {
             return;
         }
         isActionBusyRef.current = true;
@@ -197,7 +198,7 @@ export function VCCardView(props: Readonly<{
         setShowDeleteConfirmation(true)
     }
 
-    const deleteCredential = () => runExclusiveAction(setIsActionPending, async () => {
+    const deleteCredential = () => runExclusiveAction(setIsDeleting, async () => {
         try {
             await executeCredentialApiRequest(
                 api.deleteWalletCredential,
@@ -272,7 +273,7 @@ export function VCCardView(props: Readonly<{
                           onDownload={() => runMenuAction(download)}
                           onCheckStatus={checkStatus}
                           onDelete={!isOvpFlow ? handleDelete : undefined}
-                          pendingAction={isCheckingStatus ? "checkStatus" : showDeleteConfirmation ? "delete" : isActionPending ? "download" : undefined }
+                          pendingAction={isCheckingStatus ? "checkStatus" : isDeleting ? "delete" : isActionPending ? "download" : undefined }
                           credential={{
                               ...props.credential,
                               statusChecks: statusOverride?.statusChecks ?? props.credential.statusChecks,
