@@ -1,6 +1,6 @@
 export const BorderedButtonStyles = {
     base:
-        "group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold",
+        "group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold",
     fullWidth: "w-full",
     /** Primary→secondary gradient outline (matches SolidButton); fills on hover. */
     gradient: "iw-brand-hover-fill",

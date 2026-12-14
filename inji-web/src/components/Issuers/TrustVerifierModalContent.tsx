@@ -95,6 +95,7 @@ export const TrustVerifierModalContent: React.FC<TrustVerifierModalContentProps>
                     testId="btn-not-trust-verifier"
                     onClick={onCancel}
                     title={t(`modal.notTrustButton`)}
+                    fullWidth
                     className={styles.noTrustButton}
                 />
             </div>

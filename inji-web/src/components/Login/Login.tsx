@@ -15,12 +15,12 @@ export const Login: React.FC<LoginProps> = ({ isOpenIdVpLogin = false }) => {
   const { t } = useTranslation("HomePage");
   const navigate = useNavigate();
   const [guestClicked, setGuestClicked] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isGoogleSignInLoading, setIsGoogleSignInLoading] = useState(false);
   const location = useLocation();
 
   const handleGoogleLogin = () => {
-      if (isGoogleLoading) return; // guard against double click while redirecting
-      setIsGoogleLoading(true);
+      if (isGoogleSignInLoading) return; // guard against double click while redirecting
+      setIsGoogleSignInLoading(true);
       // Use replace() instead of href to prevent adding Google IdP to browser history
       // This way, pressing back won't navigate to Google's OAuth page
       window.location.replace(`${window._env_.MIMOTO_URL}/oauth2/authorize/google`);
@@ -65,9 +65,9 @@ export const Login: React.FC<LoginProps> = ({ isOpenIdVpLogin = false }) => {
           testId="google-login-button"
           fullWidth
           onClick={handleGoogleLogin}
-          title={isGoogleLoading ? t("Login.loggingIn") : t("Login.loginGoogle")}
+          title={isGoogleSignInLoading ? t("Login.loggingIn") : t("Login.loginGoogle")}
           icon={<FcGoogle size={24} className="flex-shrink-0" />}
-          className={isGoogleLoading
+          className={isGoogleSignInLoading
             ? `${SolidButtonStyles.googleSignIn} ${SolidButtonStyles.googleSignInLoading}`
             : SolidButtonStyles.googleSignIn}
         />
@@ -82,6 +82,7 @@ export const Login: React.FC<LoginProps> = ({ isOpenIdVpLogin = false }) => {
                   title={
                     t("Login.loginGuest")
                   }
+                  fullWidth
                   disabled={guestClicked}
               />
             </div>

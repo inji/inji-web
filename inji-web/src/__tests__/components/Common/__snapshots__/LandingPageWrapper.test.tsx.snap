@@ -33,7 +33,7 @@ exports[`Testing the Layout of LandingPageWrapper ->  matches snapshot when user
       </p>
     </div>
     <button
-      class="group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
+      class="group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
       data-testid="btn-home-download-result"
       id="btn-home-download-result"
       type="button"
@@ -81,7 +81,7 @@ exports[`Testing the Layout of LandingPageWrapper ->  matches snapshot when user
       </p>
     </div>
     <button
-      class="group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
+      class="group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
       data-testid="btn-home-download-result"
       id="btn-home-download-result"
       type="button"
