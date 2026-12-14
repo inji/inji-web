@@ -409,7 +409,7 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
           data-testid="error-action-block-stored-credentials"
         >
           <button
-            class="group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
+            class="group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
             data-testid="btn-go-home"
             id="btn-go-home"
             type="button"

@@ -7,7 +7,7 @@ exports[`Testing Layout of the Expiry Footer Check if the layout is matching wit
     data-testid="DataShareFooter-Outer-Container"
   >
     <button
-      class="group flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold w-full iw-brand-hover-fill"
+      class="group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold w-full iw-brand-hover-fill"
       data-testid="DataShareFooter-Cancel-Button"
       id="DataShareFooter-Cancel-Button"
       type="button"
