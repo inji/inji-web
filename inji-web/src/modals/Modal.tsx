@@ -1,10 +1,11 @@
 import React, {Fragment} from 'react';
 import ReactDOM from 'react-dom';
-import {BackArrowButton} from "../components/Common/Buttons/BackArrowButton";
+import BackArrowIcon from "../assets/BackArrowIcon.svg";
+import CloseIcon from "../assets/CloseIcon.svg";
+import {IconActionButton} from "../components/Common/Buttons/IconActionButton";
 import {PageTitle} from "../components/Common/PageTitle/PageTitle";
 import {Clickable} from "../components/Common/Clickable";
 import {Separator} from "../components/Common/Separator";
-import {CloseIconButton} from "../components/Common/Buttons/CloseIconButton";
 import {ModalStyles} from "./ModalStyles";
 
 interface ModalProps {
@@ -50,12 +51,18 @@ export const Modal: React.FC<ModalProps> = ({isOpen, onClose, children, action, 
                     title && (
                         <Fragment>
                             <div className={ModalStyles.modal.header.wrapper}>
-                                <BackArrowButton onClick={onClose} btnTestId={"btn-back"}/>
-                                <PageTitle value={title} testId={titleTestId ?? `title-${testId}`}/>
-                                <CloseIconButton
-                                    btnTestId={"btn-close"}
+                                <IconActionButton
                                     onClick={onClose}
-                                    btnClassName={ModalStyles.modal.header.closeButton}
+                                    testId={"btn-back"}
+                                    icon={<img data-testid="icon-back-arrow" src={BackArrowIcon} alt="Back Arrow"/>}
+                                />
+                                <PageTitle value={title} testId={titleTestId ?? `title-${testId}`}/>
+                                <IconActionButton
+                                    testId={"btn-close"}
+                                    stopPropagation
+                                    onClick={onClose}
+                                    className={ModalStyles.modal.header.closeButton}
+                                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close"/>}
                                 />
                             </div>
                             <Separator className={ModalStyles.modal.separator}/>

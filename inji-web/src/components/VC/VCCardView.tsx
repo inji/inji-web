@@ -20,7 +20,6 @@ import { useLocation } from "react-router-dom";
 import { Pages } from "../../utils/constants";
 import {CredentialStatusBadge} from "../CredentialStatus/CredentialStatusBadge";
 import {hasCredentialStatus} from "../../utils/credentialStatus";
-import {useCredentialCardActions} from "./CredentialCardActionsLock";
 
 export function VCCardView(props: Readonly<{
     credential: WalletCredential,
@@ -32,6 +31,7 @@ export function VCCardView(props: Readonly<{
     const [previewContent, setPreviewContent] = useState<Blob>();
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
     const [isCheckingStatus, setIsCheckingStatus] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
     const [isActionPending, setIsActionPending] = useState(false)
     const [statusOverride, setStatusOverride] = useState<Pick<WalletCredential, "statusChecks" | "lastCheckedAt" | "isExpired"> | null>(null)
     const isPreviewOpenRef = useRef(false);
@@ -45,7 +45,7 @@ export function VCCardView(props: Readonly<{
     const statusApi = useApi<CredentialStatusResponse>()
     const location = useLocation();
     const isOvpFlow = location.pathname.includes(Pages.AUTHORIZE);
-    const cardActions = useCredentialCardActions();
+    const isActionBusyRef = useRef(false);
     
     useEffect(() => {
         setStatusOverride(null);
@@ -130,22 +130,19 @@ export function VCCardView(props: Readonly<{
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
-    const actionsDisabled = isActionPending || isCheckingStatus || (cardActions?.locked ?? false);
+    const actionsDisabled = isActionPending || isCheckingStatus || isDeleting;
 
     const runExclusiveAction = async (setBusy: (busy: boolean) => void, action: () => Promise<void>) => {
-        if (isActionPending || isCheckingStatus) {
+        if (isActionBusyRef.current || isActionPending || isCheckingStatus || isDeleting) {
             return;
         }
-        const acquired = cardActions ? cardActions.tryAcquire() : true;
-        if (!acquired) {
-            return;
-        }
+        isActionBusyRef.current = true;
         setBusy(true);
         try {
             await action();
         } finally {
+            isActionBusyRef.current = false;
             setBusy(false);
-            cardActions?.release();
         }
     };
 
@@ -189,6 +186,9 @@ export function VCCardView(props: Readonly<{
                 isExpired: status.isExpired,
             });
             props.onStatusUpdated?.(props.credential.credentialId, status);
+            if (isPreviewOpenRef.current) {
+                await preview();
+            }
         },
         statusApi,
         "statusError"
@@ -198,7 +198,7 @@ export function VCCardView(props: Readonly<{
         setShowDeleteConfirmation(true)
     }
 
-    const deleteCredential = () => runExclusiveAction(setIsActionPending, async () => {
+    const deleteCredential = () => runExclusiveAction(setIsDeleting, async () => {
         try {
             await executeCredentialApiRequest(
                 api.deleteWalletCredential,
@@ -273,7 +273,7 @@ export function VCCardView(props: Readonly<{
                           onDownload={() => runMenuAction(download)}
                           onCheckStatus={checkStatus}
                           onDelete={!isOvpFlow ? handleDelete : undefined}
-                          checkingStatus={isCheckingStatus}
+                          pendingAction={isCheckingStatus ? "checkStatus" : isDeleting ? "delete" : isActionPending ? "download" : undefined }
                           credential={{
                               ...props.credential,
                               statusChecks: statusOverride?.statusChecks ?? props.credential.statusChecks,

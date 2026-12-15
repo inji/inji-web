@@ -35,20 +35,6 @@ jest.mock("../../components/Common/Buttons/SolidButton", () => ({
   ),
 }));
 
-jest.mock("../../components/Common/Buttons/CloseIconButton", () => ({
-  CloseIconButton: ({
-    onClick,
-    btnTestId,
-  }: {
-    onClick: () => void;
-    btnTestId?: string;
-  }) => (
-    <button data-testid={btnTestId ?? "btn-close"} type="button" onClick={onClick}>
-      Close
-    </button>
-  ),
-}));
-
 jest.mock("../../components/Preview/PDFViewer", () => ({
   PDFViewer: () => (
     <div data-testid="mock-pdf-viewer">

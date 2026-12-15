@@ -30,12 +30,6 @@ jest.mock('../../modals/ModalWrapper', () => ({
     ModalWrapper: ({ content }: any) => <div data-testid="mock-modal-wrapper">{content}</div>,
 }));
 
-jest.mock('../../components/Common/Buttons/CloseIconButton', () => ({
-    CloseIconButton: ({ onClick, btnTestId }: any) => (
-        <button data-testid={btnTestId} onClick={onClick}>close</button>
-    ),
-}));
-
 jest.mock('../../components/Common/SpinningLoader', () => ({
     SpinningLoader: () => <div data-testid="mock-spinning-loader" />,
 }));

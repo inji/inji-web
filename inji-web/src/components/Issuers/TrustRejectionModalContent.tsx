@@ -51,6 +51,7 @@ export const TrustRejectionModalContent: React.FC<
                     testId="btn-go-back"
                     onClick={onClose}
                     title={t(`TrustRejectionModal.goBackButton`)}
+                    fullWidth
                     className={styles.goBackButton}
                 />
             </div>

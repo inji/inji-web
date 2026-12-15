@@ -729,7 +729,7 @@ describe('VCCardView Component', () => {
         expect(screen.getByTestId("icon-download")).toHaveStyle({color: "var(--iw-color-grayMedium)"});
     });
 
-    it('should disable action buttons on every card while one card action is in progress', async () => {
+    it('should disable action buttons only on the clicked card while one card action is in progress', async () => {
         let resolveStatus: (value: unknown) => void = () => undefined;
         mockUseApi.fetchData.mockImplementationOnce(() => new Promise((resolve) => {
             resolveStatus = resolve;
@@ -764,8 +764,10 @@ describe('VCCardView Component', () => {
         const menuButtons = screen.getAllByTestId("icon-mini-view-card-menu");
         const downloadButtons = screen.getAllByTestId("icon-download");
         expect(menuButtons).toHaveLength(2);
-        menuButtons.forEach((button) => expect(button).toBeDisabled());
-        downloadButtons.forEach((button) => expect(button).toHaveStyle({color: "var(--iw-color-grayLight)"}));
+        expect(menuButtons[0]).toBeDisabled();
+        expect(menuButtons[1]).toBeEnabled();
+        expect(downloadButtons[0]).toHaveStyle({color: "var(--iw-color-grayLight)"});
+        expect(downloadButtons[1]).toHaveStyle({color: "var(--iw-color-grayMedium)"});
 
         await act(async () => {
             resolveStatus({

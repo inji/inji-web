@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import TrustedIcon from "../assets/TrustedIcon.svg";
 import unknownVerifierLogo from "../assets/unknown_verifier_logo.png";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { ModalStyles } from "./ModalStyles";
 import RedShield from "../assets/RedShield.svg";
 import GrayShield from "../assets/GrayShield.svg";
@@ -33,11 +34,12 @@ export function CredentialRequirementInfoModalContent({
             data-testid="credential-requirement-info-modal"
         >
             <div className={styles.closeButtonContainer}>
-                <CloseIconButton
+                <IconActionButton
                     onClick={onClose}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="requirement-info-close-button"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="requirement-info-close-button"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
             <div className={styles.orgHeaderRow}>

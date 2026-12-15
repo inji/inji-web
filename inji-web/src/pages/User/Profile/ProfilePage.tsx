@@ -1,7 +1,8 @@
 import React, {useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useLocation, useNavigate} from 'react-router-dom';
-import {NavBackArrowButton} from '../../../components/Common/Buttons/NavBackArrowButton';
+import {IconActionButton} from '../../../components/Common/Buttons/IconActionButton';
+import {NavBackArrowIcon} from '../../../components/Common/Icons/NavBackArrowIcon';
 import {InfoField} from '../../../components/Common/InfoField';
 import {navigateToUserHome} from "../../../utils/navigationUtils";
 import {TertiaryButton} from '../../../components/Common/Buttons/TertiaryButton';
@@ -104,7 +105,11 @@ export const ProfilePage: React.FC = () => {
         <div className={ProfilePageStyles.container}>
             <div className={ProfilePageStyles.headerContainer}>
                 <div className={ProfilePageStyles.headerLeftSection}>
-                    <NavBackArrowButton onBackClick={handleBackClick}/>
+                    <IconActionButton
+                        onClick={handleBackClick}
+                        ariaLabel="Back"
+                        icon={<NavBackArrowIcon/>}
+                    />
                     <div className={ProfilePageStyles.headerTitleContainer}>
             <span data-testid="profile-page" className={ProfilePageStyles.pageTitle}>
               {t('title')}
