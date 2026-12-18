@@ -29,6 +29,8 @@ export function VCCardView(props: Readonly<{
     const language = useSelector((state: RootState) => state.common.language);
     const [error, setError] = useState<string>()
     const [previewContent, setPreviewContent] = useState<Blob>();
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+    const [isPreviewLoading, setIsPreviewLoading] = useState(false)
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
     const [isCheckingStatus, setIsCheckingStatus] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -36,6 +38,7 @@ export function VCCardView(props: Readonly<{
     const [statusOverride, setStatusOverride] = useState<Pick<WalletCredential, "statusChecks" | "lastCheckedAt" | "isExpired"> | null>(null)
     const isPreviewOpenRef = useRef(false);
     const previewRequestIdRef = useRef(0);
+    const previewContentRef = useRef<Blob>();
     const {t} = useTranslation('StoredCards', {
         keyPrefix: "cardView"
     })
@@ -46,6 +49,7 @@ export function VCCardView(props: Readonly<{
     const location = useLocation();
     const isOvpFlow = location.pathname.includes(Pages.AUTHORIZE);
     const isActionBusyRef = useRef(false);
+    const actionLockRef = useRef(0);
     
     useEffect(() => {
         setStatusOverride(null);
@@ -55,9 +59,11 @@ export function VCCardView(props: Readonly<{
         if (error) {
             const errorTestId = error === "downloadError"
                 ? "download-failure"
-                : error === "statusError"
-                    ? "status-failure"
-                    : "delete-failure";
+                : error === "viewError"
+                    ? "view-failure"
+                    : error === "statusError"
+                        ? "status-failure"
+                        : "delete-failure";
             showToast({
                 type: "error",
                 message: t(`error.${error}`),
@@ -107,19 +113,54 @@ export function VCCardView(props: Readonly<{
     const preview = async () => {
         const requestId = ++previewRequestIdRef.current;
         isPreviewOpenRef.current = true;
+        setIsPreviewOpen(true);
+        if (!previewContentRef.current) {
+            setIsPreviewLoading(true);
+        }
 
+        let succeeded = false;
         await executeCredentialApiRequest(
             api.fetchWalletCredentialPreview,
             async (response) => {
                 if (!isCurrentPreviewRequest(requestId)) {
                     return;
                 }
+                previewContentRef.current = response.data;
                 setPreviewContent(response.data);
+                succeeded = true;
             },
             previewApi,
-            "downloadError",
+            "viewError",
             () => isCurrentPreviewRequest(requestId)
         );
+
+        if (!isCurrentPreviewRequest(requestId)) {
+            return;
+        }
+
+        setIsPreviewLoading(false);
+        if (!succeeded && !previewContentRef.current) {
+            isPreviewOpenRef.current = false;
+            setIsPreviewOpen(false);
+            setPreviewContent(undefined);
+        }
+    };
+
+    const actionsDisabled = isActionPending || isPreviewLoading || isCheckingStatus || isDeleting;
+
+    const openPreview = async () => {
+        if (isActionBusyRef.current || actionsDisabled) {
+            return;
+        }
+        const lockId = ++actionLockRef.current;
+        isActionBusyRef.current = true;
+        try {
+            await preview();
+        } finally {
+            if (actionLockRef.current === lockId) {
+                isActionBusyRef.current = false;
+            }
+        }
     };
 
     useEffect(() => {
@@ -130,10 +171,8 @@ export function VCCardView(props: Readonly<{
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [language]);
 
-    const actionsDisabled = isActionPending || isCheckingStatus || isDeleting;
-
     const runExclusiveAction = async (setBusy: (busy: boolean) => void, action: () => Promise<void>) => {
-        if (isActionBusyRef.current || isActionPending || isCheckingStatus || isDeleting) {
+        if (isActionBusyRef.current || actionsDisabled) {
             return;
         }
         isActionBusyRef.current = true;
@@ -217,16 +256,24 @@ export function VCCardView(props: Readonly<{
     });
 
     const clearPreview = () => {
+        const previewOwnsLock = isPreviewLoading;
         isPreviewOpenRef.current = false;
         previewRequestIdRef.current += 1;
+        previewContentRef.current = undefined;
         setPreviewContent(undefined);
+        setIsPreviewOpen(false);
+        setIsPreviewLoading(false);
+        if (previewOwnsLock) {
+            actionLockRef.current += 1;
+            isActionBusyRef.current = false;
+        }
     }
 
     const menuItems = [
         {
             label: t('menu.view'),
             onClick: () => {
-                void runMenuAction(preview);
+                void openPreview();
             },
             id: "view",
             icon: <BsBoxArrowRight data-testid={"icon-view"} size={18}
@@ -266,14 +313,17 @@ export function VCCardView(props: Readonly<{
 
     return (
         <Clickable onClick={() => {
-                       void runMenuAction(preview);
+                       void openPreview();
                    }} testId={"vc-card-view"}
                    className={VCStyles.cardView.container}>
-            <VCDetailView previewContent={previewContent!} onClose={clearPreview}
+            <VCDetailView isOpen={isPreviewOpen}
+                          isLoading={isPreviewLoading}
+                          previewContent={previewContent}
+                          onClose={clearPreview}
                           onDownload={() => runMenuAction(download)}
                           onCheckStatus={checkStatus}
                           onDelete={!isOvpFlow ? handleDelete : undefined}
-                          pendingAction={isCheckingStatus ? "checkStatus" : isDeleting ? "delete" : isActionPending ? "download" : undefined }
+                          pendingAction={isCheckingStatus ? "checkStatus" : isDeleting ? "delete" : isActionPending ? "download" : isPreviewLoading ? "view" : undefined}
                           credential={{
                               ...props.credential,
                               statusChecks: statusOverride?.statusChecks ?? props.credential.statusChecks,

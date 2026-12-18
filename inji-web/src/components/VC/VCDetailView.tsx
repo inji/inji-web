@@ -6,9 +6,13 @@ import {
     CredentialPreviewStatusBar,
     PreviewPendingAction,
 } from "../CredentialStatus/CredentialPreviewStatusBar";
+import {SpinningLoader} from "../Common/SpinningLoader";
+import {VCStyles} from "./VCStyles";
 
 export function VCDetailView(props: Readonly<{
-    previewContent: Blob,
+    isOpen: boolean,
+    isLoading?: boolean,
+    previewContent?: Blob,
     onClose: () => void,
     onDownload: () => Promise<void>,
     onCheckStatus?: () => void,
@@ -16,7 +20,9 @@ export function VCDetailView(props: Readonly<{
     pendingAction?: PreviewPendingAction,
     credential: WalletCredential
 }>) {
-    return <Modal isOpen={!!props.previewContent}
+    const showPreview = !!props.previewContent && !props.isLoading;
+
+    return <Modal isOpen={props.isOpen}
                   onClose={props.onClose}
                   title={props.credential.credentialTypeDisplayName}
                   testId={"vc-card-detail-view"}
@@ -33,9 +39,16 @@ export function VCDetailView(props: Readonly<{
             onDelete={props.onDelete}
             pendingAction={props.pendingAction}
         >
-            <PDFViewer
-                previewContent={props.previewContent}
-            />
+            {showPreview ? (
+                <PDFViewer previewContent={props.previewContent!}/>
+            ) : (
+                <div
+                    className={VCStyles.cardView.previewLoading}
+                    data-testid="vc-preview-loading"
+                >
+                    <SpinningLoader/>
+                </div>
+            )}
         </CredentialPreviewStatusBar>
     </Modal>;
 }

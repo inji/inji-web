@@ -38,21 +38,37 @@ jest.mock('../../../components/Common/toast/ToastWrapper', () => ({
 }));
 
 jest.mock("../../../components/VC/VCDetailView", () => ({
-    VCDetailView: ({previewContent, onDownload, onClose, credential}: {
-        previewContent: Blob,
+    VCDetailView: ({isOpen, isLoading, previewContent, onDownload, onClose, credential}: {
+        isOpen: boolean,
+        isLoading?: boolean,
+        previewContent?: Blob,
         onClose: () => void,
         onDownload: () => Promise<void>,
         credential: WalletCredential
     }) => {
-        if (!previewContent) {
+        if (!isOpen) {
             return null;
+        }
+        const stopAndRun = (event: React.MouseEvent, action: () => void) => {
+            event.stopPropagation();
+            action();
+        };
+        if (isLoading || !previewContent) {
+            return (
+                <div data-testid="vc-detail-view">
+                    <div data-testid="vc-preview-loading"/>
+                    <button onClick={(event) => stopAndRun(event, onClose)}>Close</button>
+                </div>
+            );
         }
         const content = "Name:Simon";
         return (<div data-testid="vc-detail-view">
             <title>{credential.credentialTypeDisplayName}</title>
             <div>{content}</div>
-            <button onClick={onClose}>Close</button>
-            <button onClick={onDownload}>download</button>
+            <button onClick={(event) => stopAndRun(event, onClose)}>Close</button>
+            <button onClick={(event) => stopAndRun(event, () => {
+                void onDownload();
+            })}>download</button>
         </div>)
     }
 }));
@@ -237,10 +253,11 @@ describe('VCCardView Component', () => {
         fireEvent.click(viewOption);
 
         await waitFor(() => toastMock.assertShowToastCalled({
-            message: 'Download failed. Please retry.',
+            message: 'View credential failed. Please retry.',
             type: 'error',
-            testId: 'download-failure'
+            testId: 'view-failure'
         }))
+        expect(screen.queryByTestId("vc-detail-view")).not.toBeInTheDocument();
     });
 
     it('should redirect to root page when user clicks on preview an unauthorized access is detetected', () => {
@@ -258,6 +275,103 @@ describe('VCCardView Component', () => {
 
         expect(mockUseApi.fetchData).toHaveBeenCalledTimes(1);
         expect(window.location.href).toBe("http://localhost/");
+    });
+
+    it('should open the preview immediately with a loader while the credential is loading', async () => {
+        let resolvePreview: (value: unknown) => void = () => undefined;
+        mockUseApi.fetchData.mockImplementationOnce(() => new Promise((resolve) => {
+            resolvePreview = resolve;
+        }));
+
+        renderWithProvider(
+            <VCCardView
+                refreshCredentials={refreshCredentialsMock}
+                credential={mockCredential}
+            />
+        );
+
+        fireEvent.click(screen.getByTestId("vc-card-view"));
+
+        expect(screen.getByTestId("vc-detail-view")).toBeInTheDocument();
+        expect(screen.getByTestId("vc-preview-loading")).toBeInTheDocument();
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+        expect(screen.getByTestId("icon-download")).toHaveStyle({color: "var(--iw-color-grayLight)"});
+
+        await act(async () => {
+            resolvePreview({
+                ok: () => true,
+                data: new Blob(['{"Name": "John"}'], {type: "application/pdf"}),
+                status: 200,
+                error: null,
+                headers: {"Content-Disposition": 'attachment; filename="credential.pdf"'},
+                state: RequestStatus.DONE,
+            });
+        });
+
+        await waitFor(() => {
+            expect(screen.queryByTestId("vc-preview-loading")).not.toBeInTheDocument();
+        });
+        expect(screen.getByText("Name:Simon")).toBeInTheDocument();
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+    });
+
+    it('should release the card lock when the loading preview is closed', async () => {
+        let resolvePreview: (value: unknown) => void = () => undefined;
+        let resolveDownload: (value: unknown) => void = () => undefined;
+        mockUseApi.fetchData
+            .mockImplementationOnce(() => new Promise((resolve) => {
+                resolvePreview = resolve;
+            }))
+            .mockImplementationOnce(() => new Promise((resolve) => {
+                resolveDownload = resolve;
+            }));
+
+        renderWithProvider(
+            <VCCardView
+                refreshCredentials={refreshCredentialsMock}
+                credential={mockCredential}
+            />
+        );
+
+        fireEvent.click(screen.getByTestId("vc-card-view"));
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Close'}));
+        expect(screen.queryByTestId("vc-detail-view")).not.toBeInTheDocument();
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+
+        fireEvent.click(screen.getByTestId("icon-download"));
+        expect(mockUseApi.fetchData).toHaveBeenCalledTimes(2);
+        expect(mockUseApi.fetchData).toHaveBeenLastCalledWith(expect.objectContaining({
+            apiConfig: api.downloadWalletCredentialPdf,
+        }));
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        await act(async () => {
+            resolvePreview({
+                ok: () => true,
+                data: new Blob(['pdf'], {type: "application/pdf"}),
+                status: 200,
+                error: null,
+                headers: {},
+                state: RequestStatus.DONE,
+            });
+        });
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        await act(async () => {
+            resolveDownload({
+                ok: () => true,
+                data: new Blob(['pdf'], {type: "application/pdf"}),
+                status: 200,
+                error: null,
+                headers: {"content-disposition": 'attachment; filename="credential.pdf"'},
+                state: RequestStatus.DONE,
+            });
+        });
+        await waitFor(() => {
+            expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+        });
     });
 
     it("should show the content given by the preview API when clicked on the card", async () => {
@@ -369,6 +483,9 @@ describe('VCCardView Component', () => {
 
         fireEvent.click(screen.getByTestId("vc-card-view"));
         await screen.findByTestId("vc-detail-view");
+        await waitFor(() => {
+            expect(screen.queryByTestId("vc-preview-loading")).not.toBeInTheDocument();
+        });
 
         mockUseApi.fetchData.mockReturnValueOnce(languagePreviewPromise);
         reduxStore.dispatch(storeLanguage('fr'));

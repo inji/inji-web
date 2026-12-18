@@ -476,6 +476,7 @@
       },
       "error": {
         "downloadError": "Échec du téléchargement. Veuillez réessayer.",
+        "viewError": "Échec de l'affichage de la carte. Veuillez réessayer.",
         "deleteError": "Échec de la suppression. Réessayez.",
         "statusError": "Échec de la vérification du statut. Veuillez réessayer."
       },
