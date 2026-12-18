@@ -49,6 +49,7 @@ export function VCCardView(props: Readonly<{
     const location = useLocation();
     const isOvpFlow = location.pathname.includes(Pages.AUTHORIZE);
     const isActionBusyRef = useRef(false);
+    const actionLockRef = useRef(0);
     
     useEffect(() => {
         setStatusOverride(null);
@@ -151,11 +152,14 @@ export function VCCardView(props: Readonly<{
         if (isActionBusyRef.current || actionsDisabled) {
             return;
         }
+        const lockId = ++actionLockRef.current;
         isActionBusyRef.current = true;
         try {
             await preview();
         } finally {
-            isActionBusyRef.current = false;
+            if (actionLockRef.current === lockId) {
+                isActionBusyRef.current = false;
+            }
         }
     };
 
@@ -252,12 +256,17 @@ export function VCCardView(props: Readonly<{
     });
 
     const clearPreview = () => {
+        const previewOwnsLock = isPreviewLoading;
         isPreviewOpenRef.current = false;
         previewRequestIdRef.current += 1;
         previewContentRef.current = undefined;
         setPreviewContent(undefined);
         setIsPreviewOpen(false);
         setIsPreviewLoading(false);
+        if (previewOwnsLock) {
+            actionLockRef.current += 1;
+            isActionBusyRef.current = false;
+        }
     }
 
     const menuItems = [

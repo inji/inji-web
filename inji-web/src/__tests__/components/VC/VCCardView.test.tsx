@@ -315,6 +315,65 @@ describe('VCCardView Component', () => {
         expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
     });
 
+    it('should release the card lock when the loading preview is closed', async () => {
+        let resolvePreview: (value: unknown) => void = () => undefined;
+        let resolveDownload: (value: unknown) => void = () => undefined;
+        mockUseApi.fetchData
+            .mockImplementationOnce(() => new Promise((resolve) => {
+                resolvePreview = resolve;
+            }))
+            .mockImplementationOnce(() => new Promise((resolve) => {
+                resolveDownload = resolve;
+            }));
+
+        renderWithProvider(
+            <VCCardView
+                refreshCredentials={refreshCredentialsMock}
+                credential={mockCredential}
+            />
+        );
+
+        fireEvent.click(screen.getByTestId("vc-card-view"));
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Close'}));
+        expect(screen.queryByTestId("vc-detail-view")).not.toBeInTheDocument();
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+
+        fireEvent.click(screen.getByTestId("icon-download"));
+        expect(mockUseApi.fetchData).toHaveBeenCalledTimes(2);
+        expect(mockUseApi.fetchData).toHaveBeenLastCalledWith(expect.objectContaining({
+            apiConfig: api.downloadWalletCredentialPdf,
+        }));
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        await act(async () => {
+            resolvePreview({
+                ok: () => true,
+                data: new Blob(['pdf'], {type: "application/pdf"}),
+                status: 200,
+                error: null,
+                headers: {},
+                state: RequestStatus.DONE,
+            });
+        });
+        expect(screen.getByTestId("icon-mini-view-card-menu")).toBeDisabled();
+
+        await act(async () => {
+            resolveDownload({
+                ok: () => true,
+                data: new Blob(['pdf'], {type: "application/pdf"}),
+                status: 200,
+                error: null,
+                headers: {"content-disposition": 'attachment; filename="credential.pdf"'},
+                state: RequestStatus.DONE,
+            });
+        });
+        await waitFor(() => {
+            expect(screen.getByTestId("icon-mini-view-card-menu")).toBeEnabled();
+        });
+    });
+
     it("should show the content given by the preview API when clicked on the card", async () => {
         mockApiResponse({
             data: new Blob(['{"Name": "John"}'], {type: "application/pdf"}),

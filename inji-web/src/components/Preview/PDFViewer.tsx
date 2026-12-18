@@ -16,6 +16,18 @@ export function PDFViewer(props: Readonly<{ previewContent: Blob }>) {
     const [containerWidth, setContainerWidth] = useState(0);
     const [numPages, setNumPages] = useState<number>(0);
     const [isReady, setIsReady] = useState(false);
+    const [hasError, setHasError] = useState(false);
+    const [seenBlobUrl, setSeenBlobUrl] = useState(blobUrl);
+    const showDocument = isReady || hasError;
+
+    // Reset while rendering so a PDF error callback is not cleared afterward.
+    if (blobUrl !== seenBlobUrl) {
+        pageRenderedRef.current = false;
+        setSeenBlobUrl(blobUrl);
+        setNumPages(0);
+        setIsReady(false);
+        setHasError(false);
+    }
     // Padding to account for any margins or borders in the container
     const containerPadding = 22;
 
@@ -34,12 +46,6 @@ export function PDFViewer(props: Readonly<{ previewContent: Blob }>) {
             observer.disconnect();
         }
     }, []);
-
-    useEffect(() => {
-        pageRenderedRef.current = false;
-        setNumPages(0);
-        setIsReady(false);
-    }, [blobUrl]);
 
     useEffect(() => {
         // release each object URL when it is replaced or the viewer unmounts
@@ -65,17 +71,23 @@ export function PDFViewer(props: Readonly<{ previewContent: Blob }>) {
         }
     }
 
+    function onPdfError() {
+        setHasError(true);
+    }
+
     return (
         <div
             ref={containerRef}
-            className={isReady ? PDFViewerStyles.container : PDFViewerStyles.loading}
-            data-testid={isReady ? undefined : "pdf-viewer-loading"}
+            className={showDocument ? PDFViewerStyles.container : PDFViewerStyles.loading}
+            data-testid={showDocument ? undefined : "pdf-viewer-loading"}
         >
-            {!isReady && <SpinningLoader/>}
-            <div className={isReady ? undefined : PDFViewerStyles.documentPending}>
+            {!showDocument && <SpinningLoader/>}
+            <div className={showDocument ? undefined : PDFViewerStyles.documentPending}>
                 <Document
                     file={blobUrl}
                     onLoadSuccess={onDocumentLoadSuccess}
+                    onLoadError={onPdfError}
+                    onSourceError={onPdfError}
                     renderMode="canvas"
                     loading={null}
                 >
@@ -91,6 +103,8 @@ export function PDFViewer(props: Readonly<{ previewContent: Blob }>) {
                                 renderTextLayer={false}
                                 renderAnnotationLayer={false}
                                 loading={null}
+                                onLoadError={onPdfError}
+                                onRenderError={onPdfError}
                                 onRenderSuccess={onPageRenderSuccess}
                             />
                         </div>

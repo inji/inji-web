@@ -23,6 +23,19 @@ exports[`PDFViewer Component renders correctly and matches snapshot 1`] = `
         >
           Loading PDF...
         </div>
+        <div
+          class="mb-2 border border-gray-200"
+        >
+          <div
+            data-page-number="1"
+            data-render-annotation-layer="false"
+            data-render-text-layer="false"
+            data-testid="pdf-page"
+            data-width="0"
+          >
+            Page 1
+          </div>
+        </div>
       </div>
     </div>
   </div>
