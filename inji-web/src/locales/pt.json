@@ -476,6 +476,7 @@
       },
       "error": {
         "downloadError": "Download falhou. Por favor, tente novamente.",
+        "viewError": "Falha ao visualizar o cartão. Por favor, tente novamente.",
         "deleteError": "Falha ao excluir. Tente novamente.",
         "statusError": "Falha ao verificar o status do cartão. Tente novamente."
       },

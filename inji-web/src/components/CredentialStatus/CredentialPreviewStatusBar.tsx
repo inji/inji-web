@@ -12,7 +12,7 @@ import {CredentialStatusIcon} from "./CredentialStatusIcon";
 import {CredentialStatusLoading} from "./CredentialStatusLoading";
 import {StatusInformationControl} from "./StatusInformationControl";
 
-export type PreviewPendingAction = "download" | "checkStatus" | "delete";
+export type PreviewPendingAction = "download" | "checkStatus" | "delete" | "view";
 
 export function CredentialPreviewStatusBar(props: Readonly<{
     statusChecks?: CredentialStatusCheck[] | null;

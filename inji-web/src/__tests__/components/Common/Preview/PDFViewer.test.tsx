@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import {PDFViewer} from '../../../../components/Preview/PDFViewer';
 
 jest.mock('react-pdf', () => {
@@ -111,12 +111,13 @@ describe('PDFViewer Component', () => {
         expect(viewer).toHaveAttribute('data-file', "\"blob:http://localhost:3000/mock-pdf-url\"");
     });
 
-    it('passes the SpinningLoader component as renderLoader prop', () => {
+    it('keeps the spinning loader centered until the PDF page is drawn', () => {
         render(<PDFViewer previewContent={mockPdfBlob}/>);
 
-        // Check if the spinning loader is rendered
-        expect(screen.getByTestId('spinning-loader')).toBeInTheDocument();
-        expect(screen.getByText('Loading PDF...')).toBeInTheDocument();
+        const loader = screen.getByTestId('pdf-viewer-loading');
+        expect(loader).toHaveClass('items-center', 'justify-center', 'min-h-[360px]');
+        expect(within(loader).getAllByTestId('spinning-loader')[0]).toBeInTheDocument();
+        expect(within(loader).getAllByText('Loading PDF...')[0]).toBeInTheDocument();
     });
 
     it('passes the correct URL to the Viewer component', () => {

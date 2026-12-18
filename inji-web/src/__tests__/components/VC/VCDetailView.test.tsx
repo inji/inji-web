@@ -18,6 +18,7 @@ describe('VCDetailView', () => {
   const mockCredential : WalletCredential = mockVerifiableCredentials[0];
 
   const mockProps = {
+    isOpen: true,
     previewContent: new Blob(['Test PDF Content'], { type: "application/pdf" }),
     onClose: jest.fn(),
     onDownload: jest.fn().mockResolvedValue(undefined),
@@ -38,15 +39,30 @@ describe('VCDetailView', () => {
     expect(within(detailViewContent).getByTestId('pdf-viewer')).toHaveTextContent('Test PDF Content');
   });
 
-  it('should not render modal when previewContent is empty', () => {
+  it('should not render modal when preview is closed', () => {
     render(<VCDetailView {...({
-        previewContent: null as any as Blob, // Simulating no content
+        isOpen: false,
+        previewContent: undefined,
         onClose: jest.fn(),
         onDownload: jest.fn().mockResolvedValue(undefined),
         credential: mockCredential
     })} />);
 
     expect(screen.queryByTestId('vc-card-detail-view')).not.toBeInTheDocument();
+  });
+
+  it('should show the spinning loader while the preview is open and still loading', () => {
+    render(<VCDetailView {...({
+        ...mockProps,
+        isLoading: true,
+        previewContent: undefined,
+        pendingAction: "view",
+    })} />);
+
+    expect(screen.getByTestId('vc-card-detail-view')).toBeInTheDocument();
+    expect(screen.getByTestId('vc-preview-loading')).toBeInTheDocument();
+    expect(screen.queryByTestId('pdf-viewer')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('btn-preview-download')[0]).toBeDisabled();
   });
 
   it('should call onClose when close button is clicked', () => {

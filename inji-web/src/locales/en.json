@@ -476,6 +476,7 @@
       },
       "error": {
         "downloadError": "Download failed. Please retry.",
+        "viewError": "View credential failed. Please retry.",
         "deleteError": "Failed to delete. Try again.",
         "statusError": "Failed to check card status. Please retry."
       },

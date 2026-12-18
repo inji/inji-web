@@ -34,6 +34,7 @@ export const VCStyles = {
             "mx-2.5 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] sm:border-0 sm:bg-transparent sm:rounded-none",
         previewScrollArea:
             "min-h-0 w-full flex-1 overflow-y-auto overscroll-contain iw-scrollbar-thin",
+        previewLoading: "flex min-h-[360px] w-full flex-1 items-center justify-center",
         previewActionsMobile: "mx-2.5 mb-2 flex shrink-0 gap-2 sm:hidden",
         previewActionsDesktop: "hidden shrink-0 flex-wrap items-center gap-2 sm:flex",
         previewDeleteMobile: "shrink-0 sm:hidden",
