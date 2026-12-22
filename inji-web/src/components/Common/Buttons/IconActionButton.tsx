@@ -5,6 +5,7 @@ export type IconActionButtonProps = {
     onClick?: React.MouseEventHandler<HTMLButtonElement>;
     onMouseDown?: React.MouseEventHandler<HTMLButtonElement>;
     onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
+    onBlur?: React.FocusEventHandler<HTMLButtonElement>;
     className?: string;
     testId?: string;
     ariaLabel?: string;
@@ -21,6 +22,7 @@ export const IconActionButton = React.forwardRef<HTMLButtonElement, IconActionBu
             onClick,
             onMouseDown,
             onKeyDown,
+            onBlur,
             className = "",
             testId,
             ariaLabel,
@@ -51,6 +53,7 @@ export const IconActionButton = React.forwardRef<HTMLButtonElement, IconActionBu
                 onClick={handleClick}
                 onMouseDown={onMouseDown}
                 onKeyDown={onKeyDown}
+                onBlur={onBlur}
             >
                 {icon}
             </button>
