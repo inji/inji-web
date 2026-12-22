@@ -3,57 +3,38 @@
 exports[`PDFViewer Component renders correctly and matches snapshot 1`] = `
 <div>
   <div
-    class="w-full max-h-screen relative flex flex-col items-center"
+    class="relative flex min-h-[360px] w-full flex-1 items-center justify-center"
+    data-testid="pdf-viewer-loading"
   >
     <div
-      data-file="\\"blob:http://localhost:3000/mock-pdf-url\\""
-      data-testid="pdf-viewer"
+      data-testid="spinning-loader"
+    >
+      Loading PDF...
+    </div>
+    <div
+      class="absolute h-0 w-full overflow-hidden"
     >
       <div
-        data-testid="spinning-loader"
-      >
-        Loading PDF...
-      </div>
-      <div
-        class="mb-2 border border-gray-200"
+        data-file="\\"blob:http://localhost:3000/mock-pdf-url\\""
+        data-testid="pdf-viewer"
       >
         <div
-          data-page-number="1"
-          data-render-annotation-layer="false"
-          data-render-text-layer="false"
-          data-testid="pdf-page"
-          data-width="0"
+          data-testid="spinning-loader"
         >
-          Page 
-          1
+          Loading PDF...
         </div>
-      </div>
-      <div
-        class="mb-2 border border-gray-200"
-      >
         <div
-          data-page-number="2"
-          data-render-annotation-layer="false"
-          data-render-text-layer="false"
-          data-testid="pdf-page"
-          data-width="0"
+          class="mb-2 border border-gray-200"
         >
-          Page 
-          2
-        </div>
-      </div>
-      <div
-        class="mb-2 border border-gray-200"
-      >
-        <div
-          data-page-number="3"
-          data-render-annotation-layer="false"
-          data-render-text-layer="false"
-          data-testid="pdf-page"
-          data-width="0"
-        >
-          Page 
-          3
+          <div
+            data-page-number="1"
+            data-render-annotation-layer="false"
+            data-render-text-layer="false"
+            data-testid="pdf-page"
+            data-width="0"
+          >
+            Page 1
+          </div>
         </div>
       </div>
     </div>

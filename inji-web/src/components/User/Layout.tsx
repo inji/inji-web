@@ -8,7 +8,8 @@ import {getCredentialTypeDisplayObjectForCurrentLanguage, getDirCurrentLanguage}
 import {Outlet, useLocation} from 'react-router-dom';
 import DashboardBgTop from '../../assets/Background.svg';
 import DashboardBgBottom from '../../assets/DashboardBgBottom.svg';
-import {CrossIconButton} from '../Common/Buttons/CrossIconButton';
+import {IconActionButton} from '../Common/Buttons/IconActionButton';
+import {CrossIcon} from '../Common/Icons/CrossIcon';
 import LayoutStyles from "../Common/LayoutStyles";
 import {useDownloadSessionDetails} from '../../hooks/User/useDownloadSession';
 import {useTranslation} from "react-i18next";
@@ -213,12 +214,14 @@ export const Layout: React.FC = () => {
     };
 
     const handleToasterCloseButton = ({closeToast}: CloseButtonProps) => (
-        <CrossIconButton
+        <IconActionButton
+            testId="btn-close-icon-container"
+            ariaLabel="Close"
             onClick={(e) => {
                 e.stopPropagation();
                 closeToast(e);
             }}
-            iconClassName={LayoutStyles.closeIcon}
+            icon={<CrossIcon className={LayoutStyles.closeIcon}/>}
         />
     );
 

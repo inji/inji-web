@@ -14,6 +14,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -22,12 +23,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.*;
 import io.mosip.testrig.apirig.testrunner.BaseTestCase;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.SkipException;
@@ -40,6 +43,7 @@ import io.mosip.testrig.apirig.utils.ConfigManager;
 import io.mosip.testrig.apirig.utils.S3Adapter;
 import models.Uin;
 import models.Policy;
+import pages.Loginpage;
 import utils.testdatamanager.UINManager;
 import utils.testdatamanager.PolicyManager;
 
@@ -73,15 +77,28 @@ public class BaseTest {
     private static volatile boolean walletCreationPassed = false;
 
     // Gate between "uses 123456" and "resets passcode" groups.
-    // The three @preResetPasscode scenarios (Profile, Home, Download card) each
+    // The @preResetPasscode scenarios (Profile, Home, Download card,
+    // Delete stored card, VP verification sunbird, VP verification MOSIP) each
     // count this down once when they finish. @resetPasscodeScenario waits for 0
     // before touching the passcode, so it never races a live 123456 session.
-    // Count is hardcoded to match the number of @preResetPasscode scenarios.
+    // The count is set by Runner's scenarios() data provider from the number of
+    // @preResetPasscode scenarios actually selected after applying the
+    // cucumber tag filter, so a filtered run never waits on scenarios that were
+    // excluded from the run. Defaults to 0 (no wait) until initPreResetLatch is called.
     // The @NeedsUIN/@NeedsPolicy scenario may retry; we only count down on a real
     // run (uinRetryAttempt==false) to avoid decrementing on intermediate retries.
-    // A 30-minute timeout is the safety net if that scenario is permanently skipped.
-    private static final int PRE_RESET_SCENARIO_COUNT = 3;
-    private static final CountDownLatch PRE_RESET_LATCH = new CountDownLatch(PRE_RESET_SCENARIO_COUNT);
+    // A 10-minute timeout is the safety net if that scenario is permanently skipped.
+    private static volatile CountDownLatch PRE_RESET_LATCH = new CountDownLatch(0);
+
+    /**
+     * Sets the number of @preResetPasscode scenarios {@link #PRE_RESET_LATCH} should wait
+     * for. Must be called with the count of such scenarios actually selected to run
+     * (after tag filtering) before any scenario execution begins, e.g. from Runner's
+     * scenarios() data provider.
+     */
+    public static void initPreResetLatch(int expectedCount) {
+        PRE_RESET_LATCH = new CountDownLatch(Math.max(expectedCount, 0));
+    }
     // Tracks which scenario IDs have already counted down so retries don't double-decrement.
     private static final java.util.Set<String> preResetCompleted = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -101,6 +118,15 @@ public class BaseTest {
             new java.util.concurrent.Semaphore(1);
     private static final ThreadLocal<Boolean> afterResetSemaphoreHeld =
             ThreadLocal.withInitial(() -> false);
+
+
+    // Serialization lock for @mutatesWalletCards scenarios.
+    // All scenarios in this group download or delete a card in the same shared
+    // OIDC wallet. Running them concurrently can result in unexpected outcomes.
+    // A Semaphore(1) ensures only ONE @mutatesWalletCards scenario is active at
+    // a time so each starts with a consistent wallet-card state.
+    private static final Semaphore WALLET_CARDS_SEMAPHORE = new Semaphore(1);
+    private static final ThreadLocal<Boolean> walletCardsSemaphoreHeld = ThreadLocal.withInitial(() -> false);
 
     private static Local browserStackLocal;
     private static final AtomicInteger passedCount  = new AtomicInteger();
@@ -393,7 +419,7 @@ public class BaseTest {
      * Skipped when the scenario is a UIN/Policy retry attempt so intermediate
      * retries don't prematurely release the gate.
      */
-    @After(value = "@preResetPasscode", order = 10001)
+    @After(value = "@preResetPasscode", order = 8000)
     public void countDownPreResetLatch(Scenario scenario) {
         if (!uinRetryAttempt.get() && !policyRetryAttempt.get()) {
             if (preResetCompleted.add(scenario.getId())) {
@@ -402,6 +428,17 @@ public class BaseTest {
                         scenario.getName(), PRE_RESET_LATCH.getCount());
             }
         }
+    }
+
+    /**
+     * Clears the UIN/Policy retry markers after countDownPreResetLatch has had a
+     * chance to read them. Runs last (order=7000) so a retry-abort attempt is
+     * never mistaken for a completed run.
+     */
+    @After(order = 7000)
+    public void clearRetryAttemptFlags(Scenario scenario) {
+        uinRetryAttempt.remove();
+        policyRetryAttempt.remove();
     }
 
     /**
@@ -423,6 +460,83 @@ public class BaseTest {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             logger.warn("Interrupted while waiting for PRE_RESET_LATCH in '{}'", scenario.getName());
+        }
+    }
+
+
+    /**
+     * Serializes @mutatesWalletCards scenarios (any scenario that downloads or
+     * deletes a card in the shared OIDC wallet) so only one runs at a time,
+     * preventing card-count/position races between them.
+     * Runs at order=550, after the wallet-creation check at order=500.
+     */
+    @Before(value = "@mutatesWalletCards", order = 550)
+    public void acquireWalletCardsSemaphore(Scenario scenario) {
+        try {
+            logger.info("'{}' waiting for wallet-cards serialization semaphore...", scenario.getName());
+            WALLET_CARDS_SEMAPHORE.acquire();
+            walletCardsSemaphoreHeld.set(true);
+            logger.info("'{}' acquired wallet-cards serialization semaphore", scenario.getName());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            String reason = "Interrupted while waiting for wallet-cards semaphore";
+            markScenarioSkipped(reason);
+            throw new SkipException(reason);
+        }
+    }
+
+    /**
+     * Safety net for @mutatesWalletCards scenarios: if the scenario fails before
+     * reaching its own delete/verify steps (e.g. an assertion fails between the
+     * download and the delete step), any card it added is left in the shared
+     * wallet. That breaks later @mutatesWalletCards scenarios which assume an
+     * empty wallet at the start (e.g. "user verify no cards stored message").
+     * Runs at order=10500 — BEFORE afterScenario() (order=10000, which calls
+     * driver.quit()) — so the browser is still available to clean up.
+     */
+    @After(value = "@mutatesWalletCards", order = 10500)
+    public void cleanupLeftoverWalletCards(Scenario scenario) {
+        if (!scenario.isFailed()) {
+            return;
+        }
+        WebDriver driver = DRIVER.get();
+        if (driver == null) {
+            return;
+        }
+        try {
+            Loginpage loginpage = new Loginpage(driver);
+            loginpage.clickonStoredCredentialsButton();
+            int leftoverCount = loginpage.getStoredCredentialCardCount();
+            for (int i = 0; i < leftoverCount; i++) {
+                loginpage.deleteLastStoredCredentialCard();
+                final int previousCount = leftoverCount - i;
+                new WebDriverWait(driver, Duration.ofSeconds(InjiWebConfigManager.getWaitTimeInSeconds()))
+                        .until(d -> d.findElements(By.xpath("//div[@data-testid='loader-credentials']")).isEmpty()
+                                && d.findElements(By.xpath("//div[@data-testid='vc-card-view']")).size() < previousCount);
+            }
+            if (leftoverCount > 0) {
+                logger.warn("'{}' failed — removed {} leftover credential card(s) from the shared wallet",
+                        scenario.getName(), leftoverCount);
+            }
+        } catch (Exception | AssertionError e) {
+            logger.error("Error cleaning up leftover stored credential cards after failed scenario '{}'",
+                    scenario.getName(), e);
+        }
+    }
+
+    /**
+     * Releases the wallet-cards semaphore so the next @mutatesWalletCards
+     * scenario can begin. order=9000 mirrors releaseAfterResetPasscodeSemaphore,
+     * ensuring the browser is fully closed first.
+     * Not reached when the earlier @Before throws SkipException, so the
+     * semaphore is never acquired in that case and this release is a safe no-op.
+     */
+    @After(value = "@mutatesWalletCards", order = 9000)
+    public void releaseWalletCardsSemaphore(Scenario scenario) {
+        if (walletCardsSemaphoreHeld.get()) {
+            WALLET_CARDS_SEMAPHORE.release();
+            walletCardsSemaphoreHeld.set(false);
+            logger.info("'{}' released wallet-cards serialization semaphore", scenario.getName());
         }
     }
 
@@ -552,8 +666,6 @@ public class BaseTest {
         // Clean up thread state and exit — the retry analyzer re-queues the scenario;
         // no counting or reporting for this transient attempt.
         if (uinRetryAttempt.get() || policyRetryAttempt.get()) {
-            uinRetryAttempt.remove();
-            policyRetryAttempt.remove();
             UINManager.releaseCurrentThreadUIN();
             PolicyManager.releaseCurrentThreadPolicy();
             clearScenarioState();

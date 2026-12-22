@@ -1,6 +1,7 @@
 import React from "react";
 import {SearchCredential} from "../../Credentials/SearchCredential";
-import {NavBackArrowButton} from "../../Common/Buttons/NavBackArrowButton";
+import {IconActionButton} from "../../Common/Buttons/IconActionButton";
+import {NavBackArrowIcon} from "../../Common/Icons/NavBackArrowIcon";
 import {IssuerWellknownDisplayArrayObject} from "../../../types/data";
 import {useTranslation} from "react-i18next";
 import {TertiaryButton} from "../../Common/Buttons/TertiaryButton";
@@ -17,7 +18,11 @@ export const Header: React.FC<HeaderPops> = (props) => {
     return <div className={HeaderStyles.headerContainer}>
         <div className={HeaderStyles.headerLeftSection}>
             <div className={HeaderStyles.headerLeftSection}>
-                <NavBackArrowButton onBackClick={props.onBackClick}/>
+                <IconActionButton
+                    onClick={props.onBackClick}
+                    ariaLabel="Back"
+                    icon={<NavBackArrowIcon/>}
+                />
             </div>
             <div className={HeaderStyles.headerTitleSection}>
                 <span

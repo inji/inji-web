@@ -100,4 +100,35 @@ describe("Login Page Tests", () => {
 
     expect(replaceMock).toHaveBeenCalledWith("https://example.com/oauth2/authorize/google");
   });
+
+  test("Google button keeps its look while redirecting and ignores repeat clicks", () => {
+    (window as any)._env_ = {
+      MIMOTO_URL: "https://example.com",
+    };
+    const replaceMock = jest.fn();
+
+    Object.defineProperty(window, "location", {
+      value: {
+        ...window.location,
+        replace: replaceMock,
+      },
+      writable: true,
+    });
+
+    render(<MemoryRouter><Login /></MemoryRouter>);
+
+    const googleButton = screen.getByTestId("google-login-button");
+    fireEvent.click(googleButton);
+
+    expect(googleButton).toHaveTextContent("Logging in");
+    expect(googleButton).toBeEnabled();
+    expect(googleButton.className).toContain("!bg-[#E64E4E]");
+    expect(googleButton.className).toContain("!bg-none");
+    expect(googleButton.className).toContain("!cursor-wait");
+    expect(googleButton.className).not.toContain("bg-gray-400");
+
+    fireEvent.click(googleButton);
+
+    expect(replaceMock).toHaveBeenCalledTimes(1);
+  });
 });

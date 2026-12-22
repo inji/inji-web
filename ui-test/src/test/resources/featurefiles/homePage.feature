@@ -25,19 +25,23 @@ Feature: Inji web homepage testing
   Scenario: Verify the Inji web homepage in arabic
     Given User gets the title of the page
     Then User validate the title of the page
-    And User verify that inji web logo is displayed
-    And User verify that langauge button is displayed
+    Then User click on continue as guest
+    And User click on arabic langauge
+    And User verify home screens in arabic
+    And User verify home page direction is rtl
 
-  @smoke @verifyingHomepageInMultipleTabs
-  Scenario: Verify the Inji web homepage in multitabs
-    Given User gets the title of the page
-    Then User validate the title of the page
-    And User verify that inji web logo is displayed
-    And User verify that langauge button is displayed
+  @smoke @oidcLogin @verifyingHomepageInMultipleTabs @preResetPasscode
+  Scenario: Verify authentication state across multiple tabs
+    When user performs token-based login using Gmail refresh token
+    And user enters the passcode "123456"
+    And user click on submit button
+    Then user verify current url userhome
+    And user verify profile details displayed
     And User open new tab
-    Then User validate the title of the page
-    And User verify that inji web logo is displayed
-    Then User validate the title of the page
-    And User verify that inji web logo is displayed
-    And User verify that langauge button is displayed
-    When User clicks on the Faq button
+    Then user verify current url userhome
+    And user verify profile details displayed
+    When user click on dropdown box for profile
+    And user click on logout button
+    Then User verify logged-out landing page
+    When User switch to first tab
+    Then User verify logged-out landing page

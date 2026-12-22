@@ -15,9 +15,8 @@ jest.mock("../../components/Common/Buttons/SolidButton", () => ({
   ),
 }));
 
-jest.mock("../../components/Common/Buttons/CustomButton", () => ({
-  __esModule: true,
-  default: ({ testId, onClick, title }: any) => (
+jest.mock("../../components/Common/Buttons/BorderedButton", () => ({
+  BorderedButton: ({ testId, onClick, title }: any) => (
     <button data-testid={testId} onClick={onClick}>
       {title}
     </button>

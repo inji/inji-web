@@ -6,7 +6,8 @@ import { ModalStyles } from "./ModalStyles";
 import { WalletCredential } from "../types/data";
 import { RootState } from "../types/redux";
 import { SolidButton } from "../components/Common/Buttons/SolidButton";
-import { CloseIconButton } from "../components/Common/Buttons/CloseIconButton";
+import CloseIcon from "../assets/CloseIcon.svg";
+import { IconActionButton } from "../components/Common/Buttons/IconActionButton";
 import { ClaimLeafRow } from "../components/Common/Input/SdClaims/ClaimLeafRow";
 import { PDFViewer } from "../components/Preview/PDFViewer";
 import { SpinningLoader } from "../components/Common/SpinningLoader";
@@ -17,10 +18,13 @@ import {
     collectClaimLeaves,
     collectSdClaimPaths,
     ClaimLeaf,
+    mdocClaimPathFormat,
+    sdJwtClaimPathFormat,
 } from "../utils/sdClaimsTree";
+import { isMdocCredential } from "../components/Ovp/Dcql/credentialCardUtils";
 
 export interface SDClaimsSelectionModalContentProps {
-    seletedSDJWT: WalletCredential | null;
+    selectedCredential: WalletCredential | null;
     closeModal: (isOpen: boolean) => void;
     onConfirm: (credentialId: string, selectedClaimPaths: string[]) => void;
     initialSelectedSdClaims?: string[];
@@ -28,7 +32,7 @@ export interface SDClaimsSelectionModalContentProps {
 }
 
 export function SDClaimsSelectionModalContent({
-    seletedSDJWT,
+    selectedCredential,
     closeModal,
     onConfirm,
     initialSelectedSdClaims = [],
@@ -40,11 +44,15 @@ export function SDClaimsSelectionModalContent({
     const previewApi = useApi<Blob>();
     const styles = ModalStyles.sdClaimsSelectionModal;
 
-    const claims = seletedSDJWT?.claims ?? [];
-    const sdClaims = seletedSDJWT?.sdClaims ?? [];
+    const claims = selectedCredential?.claims ?? [];
+    const sdClaims = selectedCredential?.sdClaims ?? [];
+    const claimPathFormat =
+        selectedCredential && isMdocCredential(selectedCredential)
+            ? mdocClaimPathFormat
+            : sdJwtClaimPathFormat;
     const claimTree = useMemo(
-        () => buildClaimTree(claims, sdClaims),
-        [claims, sdClaims]
+        () => buildClaimTree(claims, sdClaims, claimPathFormat),
+        [claims, sdClaims, claimPathFormat]
     );
     const allSdClaimPaths = useMemo(
         () => collectSdClaimPaths(claimTree),
@@ -67,7 +75,7 @@ export function SDClaimsSelectionModalContent({
     const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
     useEffect(() => {
-        if (!seletedSDJWT?.credentialId) {
+        if (!selectedCredential?.credentialId) {
             setPreviewContent(null);
             return;
         }
@@ -81,7 +89,7 @@ export function SDClaimsSelectionModalContent({
             try {
                 const response = await previewApi.fetchData({
                     url: api.fetchWalletCredentialPreview.url(
-                        seletedSDJWT.credentialId
+                        selectedCredential.credentialId
                     ),
                     headers: api.fetchWalletCredentialPreview.headers(language),
                     apiConfig: api.fetchWalletCredentialPreview,
@@ -102,7 +110,7 @@ export function SDClaimsSelectionModalContent({
         return () => {
             cancelled = true;
         };
-    }, [language, seletedSDJWT?.credentialId]);
+    }, [language, selectedCredential?.credentialId]);
 
     const allDisclosableSelected =
         disclosableLeaves.length > 0 &&
@@ -139,11 +147,11 @@ export function SDClaimsSelectionModalContent({
     };
 
     const handleConfirm = () => {
-        if (!seletedSDJWT) {
+        if (!selectedCredential) {
             return;
         }
         if (!readOnly) {
-            onConfirm(seletedSDJWT.credentialId, Array.from(selectedSdClaims));
+            onConfirm(selectedCredential.credentialId, Array.from(selectedSdClaims));
         }
         closeModal(false);
     };
@@ -186,17 +194,18 @@ export function SDClaimsSelectionModalContent({
             <div className={styles.headerRow}>
                 <div className="min-w-0 flex-1 text-start">
                     <h1 className={styles.title}>
-                        {seletedSDJWT?.credentialTypeDisplayName}
+                        {selectedCredential?.credentialTypeDisplayName}
                     </h1>
                     <p className={styles.subtitle}>
                         {readOnly ? t("subtitleReadOnly") : t("subtitle")}
                     </p>
                 </div>
-                <CloseIconButton
+                <IconActionButton
                     onClick={handleClose}
-                    btnClassName={styles.closeButton}
-                    iconClassName="h-4 w-4"
-                    btnTestId="btn-close-sd-claims-modal"
+                    stopPropagation
+                    className={styles.closeButton}
+                    testId="btn-close-sd-claims-modal"
+                    icon={<img data-testid="icon-close" src={CloseIcon} alt="Close" className="h-4 w-4"/>}
                 />
             </div>
 
