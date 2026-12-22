@@ -1,5 +1,6 @@
 import React from 'react';
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {VCDetailView} from "../../../components/VC/VCDetailView";
 import {mockUseTranslation} from "../../../test-utils/mockUtils";
 import {mockVerifiableCredentials} from "../../../test-utils/mockObjects";
@@ -74,6 +75,17 @@ describe('VCDetailView', () => {
     expect(mockProps.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should stay open when the preview or the area outside it is clicked', () => {
+    render(<VCDetailView {...mockProps} />);
+
+    fireEvent.click(screen.getByTestId('vc-card-detail-view'));
+    fireEvent.click(screen.getByTestId('vc-card-detail-view-content'));
+    fireEvent.click(screen.getByTestId('credential-preview-panel'));
+
+    expect(screen.queryByTestId('btn-back')).not.toBeInTheDocument();
+    expect(mockProps.onClose).not.toHaveBeenCalled();
+  });
+
   it('should call onDownload when download button is clicked and hide status when unavailable', async () => {
     render(<VCDetailView {...mockProps} />);
 
@@ -125,6 +137,41 @@ describe('VCDetailView', () => {
     expect(onCheckStatus).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getAllByTestId("btn-preview-delete")[0]);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep the preview open and run actions when Enter or Space is pressed on preview buttons', () => {
+    const onCheckStatus = jest.fn();
+    const onDelete = jest.fn();
+    render(
+      <VCDetailView
+        {...mockProps}
+        onCheckStatus={onCheckStatus}
+        onDelete={onDelete}
+        credential={{
+          ...mockCredential,
+          statusChecks: [{purpose: "revocation", valid: false}],
+          lastCheckedAt: new Date(2025, 9, 20, 18, 30, 0).toISOString(),
+        }}
+      />
+    );
+
+    const downloadButton = screen.getAllByTestId("btn-preview-download")[0];
+    downloadButton.focus();
+    userEvent.keyboard('{Enter}');
+    expect(mockProps.onClose).not.toHaveBeenCalled();
+    expect(mockProps.onDownload).toHaveBeenCalledTimes(1);
+
+    const checkStatusButton = screen.getAllByTestId("btn-preview-check-status")[0];
+    checkStatusButton.focus();
+    userEvent.keyboard(' ');
+    expect(mockProps.onClose).not.toHaveBeenCalled();
+    expect(onCheckStatus).toHaveBeenCalledTimes(1);
+
+    const deleteButton = screen.getAllByTestId("btn-preview-delete")[0];
+    deleteButton.focus();
+    userEvent.keyboard('{Enter}');
+    expect(mockProps.onClose).not.toHaveBeenCalled();
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 

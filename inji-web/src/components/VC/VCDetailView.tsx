@@ -24,6 +24,8 @@ export function VCDetailView(props: Readonly<{
 
     return <Modal isOpen={props.isOpen}
                   onClose={props.onClose}
+                  closeOnBackdropClick={false}
+                  showBackButton={false}
                   title={props.credential.credentialTypeDisplayName}
                   testId={"vc-card-detail-view"}
                   titleTestId={"credential-type-display-name"}
