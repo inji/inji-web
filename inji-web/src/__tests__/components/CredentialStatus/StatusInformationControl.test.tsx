@@ -1,9 +1,24 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {StatusInformationControl} from "../../../components/CredentialStatus/StatusInformationControl";
-import {mockUseTranslation} from "../../../test-utils/mockUtils";
 
-mockUseTranslation();
+let mockLanguage = "en";
+
+jest.mock("react-i18next", () => ({
+    useTranslation: () => ({
+        t: (key: string) => key,
+        i18n: {
+            get language() {
+                return mockLanguage;
+            },
+        },
+    }),
+    initReactI18next: {
+        type: "3rdParty",
+        init: jest.fn(),
+    },
+}));
 
 const originalRect = HTMLElement.prototype.getBoundingClientRect;
 const originalInnerWidth = window.innerWidth;
@@ -26,6 +41,7 @@ describe("StatusInformationControl viewport positioning", () => {
     let anchorTop = 80;
 
     beforeEach(() => {
+        mockLanguage = "en";
         anchorLeft = 200;
         anchorTop = 80;
         Object.defineProperty(window, "innerWidth", {configurable: true, writable: true, value: 320});
@@ -96,5 +112,48 @@ describe("StatusInformationControl viewport positioning", () => {
             visibility: "visible",
         });
         expect(screen.getByTestId("credential-status-information-arrow")).toHaveClass("-bottom-[10px]");
+    });
+
+    it("closes the popup when keyboard focus leaves the info button", async () => {
+        render(
+            <>
+                <button type="button" data-testid="focus-before">Before</button>
+                <StatusInformationControl testId="credential-status-info"/>
+            </>
+        );
+
+        fireEvent.click(screen.getByTestId("credential-status-info"));
+        expect(screen.getByTestId("credential-status-information")).toBeInTheDocument();
+
+        screen.getByTestId("credential-status-info").focus();
+        await userEvent.tab({shift: true});
+
+        expect(screen.getByTestId("focus-before")).toHaveFocus();
+        expect(screen.queryByTestId("credential-status-information")).not.toBeInTheDocument();
+    });
+
+    it("keeps the popup open when the popup itself is clicked", () => {
+        render(<StatusInformationControl testId="credential-status-info"/>);
+
+        fireEvent.click(screen.getByTestId("credential-status-info"));
+        fireEvent.mouseDown(screen.getByTestId("credential-status-information"));
+        fireEvent.click(screen.getByTestId("credential-status-information"));
+
+        expect(screen.getByTestId("credential-status-information")).toBeInTheDocument();
+    });
+
+    it("sets rtl direction on the body-portaled popup for Arabic", () => {
+        mockLanguage = "ar";
+        render(
+            <div dir="rtl">
+                <StatusInformationControl testId="credential-status-info"/>
+            </div>
+        );
+
+        fireEvent.click(screen.getByTestId("credential-status-info"));
+
+        const popup = screen.getByTestId("credential-status-information");
+        expect(popup.parentElement).toBe(document.body);
+        expect(popup).toHaveAttribute("dir", "rtl");
     });
 });

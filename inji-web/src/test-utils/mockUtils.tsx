@@ -109,7 +109,12 @@ export const mockUseTranslation = () => {
     jest.mock('react-i18next', () => ({
         useTranslation: () => ({
             t: (key: string) => key,
+            i18n: {language: "en"},
         }),
+        initReactI18next: {
+            type: "3rdParty",
+            init: jest.fn(),
+        },
     }));
 };
 
@@ -179,6 +184,7 @@ export const mockusei18n = () => {
     jest.mock('react-i18next', () => ({
         useTranslation: () => ({
             t: (key: string) => key,
+            i18n: {language: "en"},
         }),
         initReactI18next: {
             type: '3rdParty',

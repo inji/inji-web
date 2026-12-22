@@ -1,5 +1,6 @@
 import React from 'react';
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {WalletCredential} from '../../../types/data';
 import {VCCardView} from '../../../components/VC/VCCardView';
 import {
@@ -753,6 +754,28 @@ describe('VCCardView Component', () => {
         fireEvent.click(screen.getByTestId("credential-status-info"));
 
         expect(mockUseApi.fetchData).not.toHaveBeenCalled();
+    });
+
+    it('should close the status popup when keyboard focus moves back to the card', async () => {
+        renderWithProvider(
+            <VCCardView
+                refreshCredentials={refreshCredentialsMock}
+                credential={{
+                    ...mockCredential,
+                    statusChecks: [{purpose: "valid", valid: true}],
+                    lastCheckedAt: "2025-10-20T13:00:00.000Z",
+                }}
+            />
+        );
+
+        fireEvent.click(screen.getByTestId("credential-status-info"));
+        expect(screen.getByTestId("credential-status-information")).toBeInTheDocument();
+
+        screen.getByTestId("credential-status-info").focus();
+        await userEvent.tab({shift: true});
+
+        expect(screen.getByTestId("vc-card-view")).toHaveFocus();
+        expect(screen.queryByTestId("credential-status-information")).not.toBeInTheDocument();
     });
 
     it('should check card status and update the badge', async () => {

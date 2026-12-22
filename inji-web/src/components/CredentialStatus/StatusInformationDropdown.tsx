@@ -3,6 +3,7 @@ import {createPortal} from "react-dom";
 import {useTranslation} from "react-i18next";
 import {CredentialCardStatus} from "../../utils/credentialStatus";
 import {PopupPlacement} from "../../hooks/useAnchoredPopup";
+import {getDirCurrentLanguage} from "../../utils/i18n";
 import {VCStyles} from "../VC/VCStyles";
 import {CredentialStatusIcon} from "./CredentialStatusIcon";
 
@@ -17,14 +18,16 @@ export function StatusInformationDropdown(props: Readonly<{
     caretInnerStyle?: React.CSSProperties;
     placement?: PopupPlacement;
 }>) {
-    const {t} = useTranslation("StoredCards", {keyPrefix: "cardView"});
+    const {t, i18n} = useTranslation("StoredCards", {keyPrefix: "cardView"});
     const isAbove = props.placement === "above";
+    const dir = getDirCurrentLanguage(i18n.language);
 
     return createPortal(
         <div
             ref={props.popupRef}
             id={props.id}
             role="tooltip"
+            dir={dir}
             className={VCStyles.cardView.statusInfoPopup}
             style={props.popupStyle}
             data-testid="credential-status-information"

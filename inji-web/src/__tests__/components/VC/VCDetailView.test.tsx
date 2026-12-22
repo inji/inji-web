@@ -75,6 +75,17 @@ describe('VCDetailView', () => {
     expect(mockProps.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should stay open when the preview or the area outside it is clicked', () => {
+    render(<VCDetailView {...mockProps} />);
+
+    fireEvent.click(screen.getByTestId('vc-card-detail-view'));
+    fireEvent.click(screen.getByTestId('vc-card-detail-view-content'));
+    fireEvent.click(screen.getByTestId('credential-preview-panel'));
+
+    expect(screen.queryByTestId('btn-back')).not.toBeInTheDocument();
+    expect(mockProps.onClose).not.toHaveBeenCalled();
+  });
+
   it('should call onDownload when download button is clicked and hide status when unavailable', async () => {
     render(<VCDetailView {...mockProps} />);
 

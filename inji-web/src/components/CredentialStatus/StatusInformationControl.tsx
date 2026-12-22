@@ -8,7 +8,7 @@ import {StatusInformationDropdown} from "./StatusInformationDropdown";
 export function StatusInformationControl(props: Readonly<{testId: string}>) {
     const {t} = useTranslation("StoredCards", {keyPrefix: "cardView"});
     const statusInfo = useAnchoredPopup();
-    const {buttonRef, open, describedBy, onClick, onMouseDown, onKeyDown} = statusInfo.buttonProps;
+    const {buttonRef, open, describedBy, onClick, onMouseDown, onKeyDown, onBlur} = statusInfo.buttonProps;
 
     return (
         <div className={VCStyles.cardView.statusInfoWrap}>
@@ -22,6 +22,7 @@ export function StatusInformationControl(props: Readonly<{testId: string}>) {
                 onClick={onClick}
                 onMouseDown={onMouseDown}
                 onKeyDown={onKeyDown}
+                onBlur={onBlur}
                 icon={<IoInformationCircleOutline size={16} color="var(--iw-color-grayMedium)"/>}
             />
             {statusInfo.open && (

@@ -1,4 +1,4 @@
-import {CSSProperties, KeyboardEvent, SyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState} from "react";
+import {CSSProperties, FocusEvent, KeyboardEvent, SyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState} from "react";
 
 const POPUP_OPEN_EVENT = "inji-anchored-popup-open";
 const VIEWPORT_MARGIN = 16;
@@ -96,17 +96,30 @@ export function useAnchoredPopup() {
         setOpen((current) => !current);
     };
 
+    const close = () => {
+        setOpen(false);
+    };
+
     const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
         stopActivation(event);
         if (event.key === "Escape") {
-            setOpen(false);
+            close();
+        }
+    };
+
+    const onBlur = (event: FocusEvent<HTMLButtonElement>) => {
+        const next = event.relatedTarget as Node | null;
+        if (next &&
+            !event.currentTarget.contains(next) &&
+            !popupRef.current?.contains(next)) {
+            close();
         }
     };
 
     useEffect(() => {
         const closeWhenAnotherOpens = (event: Event) => {
             if ((event as CustomEvent<string>).detail !== popupId) {
-                setOpen(false);
+                close();
             }
         };
         document.addEventListener(POPUP_OPEN_EVENT, closeWhenAnotherOpens);
@@ -123,7 +136,7 @@ export function useAnchoredPopup() {
             if (popupRef.current?.contains(target) || buttonRef.current?.contains(target)) {
                 return;
             }
-            setOpen(false);
+            close();
         };
 
         document.addEventListener("mousedown", closeOnOutsideClick);
@@ -168,6 +181,7 @@ export function useAnchoredPopup() {
 
     return {
         open,
+        close,
         popupId,
         popupRef,
         popupStyle,
@@ -182,6 +196,7 @@ export function useAnchoredPopup() {
             onClick: toggle,
             onMouseDown: stopActivation,
             onKeyDown,
+            onBlur,
         },
     };
 }
