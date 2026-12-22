@@ -4,7 +4,8 @@ import {useTranslation} from 'react-i18next';
 import {isRTL} from '../../utils/i18n';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../types/redux';
-import {CollapseButton} from '../Common/Buttons/CollapseButton';
+import CollapseIcon from '../../assets/CollapseIcon.svg';
+import {IconActionButton} from '../Common/Buttons/IconActionButton';
 import {SidebarItemType} from "../../types/data";
 import {ROUTES} from "../../utils/constants";
 
@@ -141,12 +142,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ disabled = false, forceLeftPos
                     : { top: topOffset }
             }
         >
-            <CollapseButton
-                isCollapsed={isCollapsed}
+            <IconActionButton
                 onClick={toggleSidebar}
                 className={`absolute top-1/4 sm:top-9 p-2 z-10 ${
                     isRTL(language) ? 'left-[-20px]' : 'right-[-20px]'
                 }`}
+                icon={
+                    <img
+                        src={CollapseIcon}
+                        alt="Collapse"
+                        className={`transform ${
+                            isCollapsed
+                                ? isRTL(language)
+                                    ? ''
+                                    : 'rotate-180'
+                                : isRTL(language)
+                                ? 'rotate-180'
+                                : ''
+                        } transition-transform duration-300 min-w-[26px] min-h-[26px]`}
+                    />
+                }
             />
             <div
                 className={`flex flex-col space-y-2 mt-6 sm:mt-7 w-full ${

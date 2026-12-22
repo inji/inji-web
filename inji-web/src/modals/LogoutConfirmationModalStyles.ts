@@ -10,5 +10,5 @@ export const LogoutConfirmationModalStyles = {
     message: "font-montserrat font-light text-[14px] sm:text-[16px] text-center",
     buttonsContainer: "flex flex-col sm:flex-row w-full sm:gap-3 gap-3 mt-3",
     logoutButton: "font-montserrat font-semibold leading-[24px] text-white py-3",
-    stayButton: "w-full border border-[#951F6F] rounded-[8px] py-2 text-[#951F6F] font-montserrat font-semibold text-[16px] leading-[24px]"
+    stayButton: "w-full rounded-[8px] py-2 font-montserrat font-semibold text-[16px] leading-[24px]"
 };

@@ -1,5 +1,5 @@
 import { SolidButton } from "../components/Common/Buttons/SolidButton";
-import CustomButton from "../components/Common/Buttons/CustomButton";
+import { BorderedButton } from "../components/Common/Buttons/BorderedButton";
 import { ModalStyles } from "./ModalStyles";
 
 export interface LeaveConfirmationModalContentProps {
@@ -31,11 +31,12 @@ export function LeaveConfirmationModalContent({
                 title={confirmBtnTitle}
                 className={ModalStyles.leaveConfirmationModal.leaveButton}
             />
-            <CustomButton
+            <BorderedButton
                 testId="closeBackPopup"
                 onClick={() => cancelLeave()}
                 title={cancelBtnTitle}
-                styles={ModalStyles.leaveConfirmationModal.goBackButton}
+                fullWidth
+                className={ModalStyles.leaveConfirmationModal.goBackButton}
             />
         </div>
     );

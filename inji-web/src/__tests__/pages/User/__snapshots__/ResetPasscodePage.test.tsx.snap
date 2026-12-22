@@ -81,7 +81,6 @@ exports[`ResetPasscodePage Component should match snapshot 1`] = `
             >
               <img
                 alt="Back Arrow"
-                class=""
                 data-testid="icon-back-arrow"
                 src="BackArrowIcon.svg"
               />

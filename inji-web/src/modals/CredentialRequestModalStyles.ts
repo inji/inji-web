@@ -20,8 +20,8 @@ export const CredentialRequestModalStyles = {
         checkbox: "rounded focus:ring-2 focus:!ring-[var(--iw-color-primary)] w-5 h-5",
         checkboxIcon: "w-3 h-3 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2",
         credentialItemSelectedWrapper: "w-full transition-colors shadow-md",
-        credentialItemSelectedBackground: "!bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)]",
-        checkboxSelected: "rounded focus:ring-2 focus:!ring-[var(--iw-color-primary)] w-5 h-5 !bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)]"
+        credentialItemSelectedBackground: "!bg-iw-brand-horizontal",
+        checkboxSelected: "rounded focus:ring-2 focus:!ring-[var(--iw-color-primary)] w-5 h-5 !bg-iw-brand-horizontal"
     },
     footer: {
         container: "px-6 py-4 border-t !border-[var(--iw-color-borderLight)]",
@@ -29,9 +29,9 @@ export const CredentialRequestModalStyles = {
         desktopLayout: "hidden sm:flex justify-end items-center gap-3",
         cancelButton: "transition-all relative w-full h-10 min-h-[40px] sm:w-36 sm:h-12 sm:min-h-[48px] text-base text-center border-none !bg-[var(--iw-color-tileBackground)] p-0",
         consentButton: "rounded-lg transition-all w-full h-10 min-h-[40px] sm:w-44 sm:h-12 sm:min-h-[48px] text-center border-none p-0 font-montserrat font-bold text-base leading-4",
-        consentButtonEnabled: "hover:opacity-90 text-white !bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)]",
+        consentButtonEnabled: "hover:opacity-90 text-white !bg-iw-brand-horizontal",
         consentButtonDisabled: "cursor-not-allowed text-white !bg-[var(--iw-color-grayLight)]",
-        cancelButtonContainer: "relative rounded-lg p-0.5 !bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)]",
-        cancelButtonText: "font-montserrat font-bold text-base leading-4 text-center inline-block whitespace-nowrap overflow-visible p-0.5 m-0 w-auto min-w-fit !bg-[linear-gradient(90deg,_#FF5300_0%,_#FB5103_16%,_#F04C0F_31%,_#DE4322_46%,_#C5363C_61%,_#A4265F_75%,_#7C1389_90%,_#5B03AD_100%)] !bg-clip-text !text-transparent"
+        cancelButtonContainer: "relative rounded-lg p-0.5 !bg-iw-brand-horizontal",
+        cancelButtonText: "font-montserrat font-bold text-base leading-4 text-center inline-block whitespace-nowrap overflow-visible p-0.5 m-0 w-auto min-w-fit !bg-iw-brand-horizontal !bg-clip-text !text-transparent"
     }
 };

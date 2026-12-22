@@ -2,6 +2,7 @@ package utils;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -14,6 +15,8 @@ import io.mosip.testrig.apirig.utils.*;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.json.JSONObject;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
@@ -473,6 +476,12 @@ public class InjiWebUtil extends AdminTestUtil {
 		}
 
 		return file;
+	}
+
+	public static String extractPdfText(File pdfFile) throws IOException {
+		try (PDDocument document = PDDocument.load(pdfFile)) {
+			return new PDFTextStripper().getText(document).replaceAll("\\s+", " ").trim();
+		}
 	}
 
 }

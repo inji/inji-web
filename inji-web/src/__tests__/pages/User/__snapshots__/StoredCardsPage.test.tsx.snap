@@ -15,20 +15,26 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage check if the "N
         <div
           class="flex items-start"
         >
-          <svg
-            class="mr-2 cursor-pointer"
-            data-testid="back-arrow-icon"
-            fill="none"
-            height="29"
-            viewBox="0 0 24 18"
-            width="29"
-            xmlns="http://www.w3.org/2000/svg"
+          <button
+            aria-label="Back"
+            class=""
+            type="button"
           >
-            <path
-              d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-              fill="#000000"
-            />
-          </svg>
+            <svg
+              class="mr-2 cursor-pointer"
+              data-testid="back-arrow-icon"
+              fill="none"
+              height="29"
+              viewBox="0 0 24 18"
+              width="29"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                fill="#000000"
+              />
+            </svg>
+          </button>
         </div>
         <div
           class="flex flex-col items-start mr-0.5"
@@ -150,20 +156,26 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage check if the lo
         <div
           class="flex items-start"
         >
-          <svg
-            class="mr-2 cursor-pointer"
-            data-testid="back-arrow-icon"
-            fill="none"
-            height="29"
-            viewBox="0 0 24 18"
-            width="29"
-            xmlns="http://www.w3.org/2000/svg"
+          <button
+            aria-label="Back"
+            class=""
+            type="button"
           >
-            <path
-              d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-              fill="#000000"
-            />
-          </svg>
+            <svg
+              class="mr-2 cursor-pointer"
+              data-testid="back-arrow-icon"
+              fill="none"
+              height="29"
+              viewBox="0 0 24 18"
+              width="29"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                fill="#000000"
+              />
+            </svg>
+          </button>
         </div>
         <div
           class="flex flex-col items-start mr-0.5"
@@ -287,20 +299,26 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
         <div
           class="flex items-start"
         >
-          <svg
-            class="mr-2 cursor-pointer"
-            data-testid="back-arrow-icon"
-            fill="none"
-            height="29"
-            viewBox="0 0 24 18"
-            width="29"
-            xmlns="http://www.w3.org/2000/svg"
+          <button
+            aria-label="Back"
+            class=""
+            type="button"
           >
-            <path
-              d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-              fill="#000000"
-            />
-          </svg>
+            <svg
+              class="mr-2 cursor-pointer"
+              data-testid="back-arrow-icon"
+              fill="none"
+              height="29"
+              viewBox="0 0 24 18"
+              width="29"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                fill="#000000"
+              />
+            </svg>
+          </button>
         </div>
         <div
           class="flex flex-col items-start mr-0.5"
@@ -390,30 +408,18 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
           class="mt-6 w-max flex justify-center"
           data-testid="error-action-block-stored-credentials"
         >
-          <div
-            class=""
+          <button
+            class="group flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold iw-brand-hover-fill"
+            data-testid="btn-go-home"
+            id="btn-go-home"
+            type="button"
           >
-            <div
-              class="bg-gradient-to-r text-center cursor-pointer from-iw-primary to-iw-secondary p-0.5 rounded-lg"
+            <span
+              class="iw-brand-hover-fill-label bg-gradient-to-r from-iw-primary to-iw-secondary bg-clip-text text-transparent"
             >
-              <div
-                class="py-1 px-2 bg-white justify-center center rounded-lg hover:bg-none hover:bg-[#FFF2F2] hover:text-[#E64E4E] undefined"
-              >
-                <button
-                  class="w-full text-iw-tertiary font-bold text-[16px] leading-[24px] "
-                  data-testid="btn-go-home"
-                  id="btn-go-home"
-                  type="button"
-                >
-                  <span
-                    class="inline-block bg-gradient-to-r from-iw-primary to-iw-secondary bg-clip-text text-md font-bold text-transparent"
-                  >
-                    Go to Home
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
+              Go to Home
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -436,20 +442,26 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
         <div
           class="flex items-start"
         >
-          <svg
-            class="mr-2 cursor-pointer"
-            data-testid="back-arrow-icon"
-            fill="none"
-            height="29"
-            viewBox="0 0 24 18"
-            width="29"
-            xmlns="http://www.w3.org/2000/svg"
+          <button
+            aria-label="Back"
+            class=""
+            type="button"
           >
-            <path
-              d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-              fill="#000000"
-            />
-          </svg>
+            <svg
+              class="mr-2 cursor-pointer"
+              data-testid="back-arrow-icon"
+              fill="none"
+              height="29"
+              viewBox="0 0 24 18"
+              width="29"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                fill="#000000"
+              />
+            </svg>
+          </button>
         </div>
         <div
           class="flex flex-col items-start mr-0.5"
@@ -531,17 +543,17 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
         class="flex-1 pl-4 py-0"
       >
         <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 w-full gap-1"
+          class="grid w-full gap-1 grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))]"
           data-testid="credentials"
         >
           <div
-            class="bg-iw-tileBackground grid grid-cols-[2.5fr_0.5fr] items-center shadow hover:shadow-lg hover:shadow-iw-selectedShadow p-4 m-2 rounded-md cursor-pointer"
+            class="bg-iw-tileBackground grid w-full min-w-[min(100%,22rem)] grid-cols-[2.5fr_0.5fr] items-center shadow hover:shadow-lg hover:shadow-iw-selectedShadow p-4 m-2 rounded-md cursor-pointer"
             data-testid="vc-card-view"
             role="menuitem"
             tabindex="0"
           >
             <div
-              class="flex items-center gap-6 sm:gap-4 min-w-0 flex-1 overflow-hidden"
+              class="flex items-center gap-2 sm:gap-6 min-w-0 flex-1"
             >
               <img
                 alt="Credential Type Logo"
@@ -549,12 +561,16 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                 data-testid="issuer-logo"
                 src="logo1.png"
               />
-              <span
-                class="text-sm font-semibold text-iw-title min-w-0 flex-1 break-words leading-snug"
-                data-testid="credential-type-display-name"
+              <div
+                class="flex min-w-0 flex-1 flex-col gap-1"
               >
-                Drivers License
-              </span>
+                <span
+                  class="text-sm font-semibold text-iw-title break-words leading-snug"
+                  data-testid="credential-type-display-name"
+                >
+                  Drivers License
+                </span>
+              </div>
             </div>
             <div
               class="flex flex-row items-center flex-shrink-0"
@@ -583,13 +599,12 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                   type="button"
                 >
                   <svg
-                    color="#707070"
+                    color="var(--iw-color-grayMedium)"
                     data-testid="icon-three-dots-menu"
                     fill="none"
                     height="20"
                     stroke="currentColor"
                     stroke-width="0"
-                    style="color: rgb(112, 112, 112);"
                     viewBox="0 0 15 15"
                     width="20"
                     xmlns="http://www.w3.org/2000/svg"
@@ -606,13 +621,13 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
             </div>
           </div>
           <div
-            class="bg-iw-tileBackground grid grid-cols-[2.5fr_0.5fr] items-center shadow hover:shadow-lg hover:shadow-iw-selectedShadow p-4 m-2 rounded-md cursor-pointer"
+            class="bg-iw-tileBackground grid w-full min-w-[min(100%,22rem)] grid-cols-[2.5fr_0.5fr] items-center shadow hover:shadow-lg hover:shadow-iw-selectedShadow p-4 m-2 rounded-md cursor-pointer"
             data-testid="vc-card-view"
             role="menuitem"
             tabindex="0"
           >
             <div
-              class="flex items-center gap-6 sm:gap-4 min-w-0 flex-1 overflow-hidden"
+              class="flex items-center gap-2 sm:gap-6 min-w-0 flex-1"
             >
               <img
                 alt="Credential Type Logo"
@@ -620,12 +635,16 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                 data-testid="issuer-logo"
                 src="logo2.png"
               />
-              <span
-                class="text-sm font-semibold text-iw-title min-w-0 flex-1 break-words leading-snug"
-                data-testid="credential-type-display-name"
+              <div
+                class="flex min-w-0 flex-1 flex-col gap-1"
               >
-                Health Card
-              </span>
+                <span
+                  class="text-sm font-semibold text-iw-title break-words leading-snug"
+                  data-testid="credential-type-display-name"
+                >
+                  Health Card
+                </span>
+              </div>
             </div>
             <div
               class="flex flex-row items-center flex-shrink-0"
@@ -654,13 +673,12 @@ exports[`Testing of StoredCardsPage -> Layout of StoredCardsPage should check if
                   type="button"
                 >
                   <svg
-                    color="#707070"
+                    color="var(--iw-color-grayMedium)"
                     data-testid="icon-three-dots-menu"
                     fill="none"
                     height="20"
                     stroke="currentColor"
                     stroke-width="0"
-                    style="color: rgb(112, 112, 112);"
                     viewBox="0 0 15 15"
                     width="20"
                     xmlns="http://www.w3.org/2000/svg"

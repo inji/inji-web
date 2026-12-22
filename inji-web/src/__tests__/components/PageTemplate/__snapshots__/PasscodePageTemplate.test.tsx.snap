@@ -81,7 +81,6 @@ exports[`PasscodePageTemplate Component matches snapshot 1`] = `
             >
               <img
                 alt="Back Arrow"
-                class=""
                 data-testid="icon-back-arrow"
                 src="BackArrowIcon.svg"
               />
@@ -119,6 +118,7 @@ exports[`PasscodePageTemplate Component matches snapshot 1`] = `
                 class="flex-shrink-0"
               >
                 <button
+                  aria-label="Close"
                   class="cursor-pointer"
                   data-testid="btn-close-icon-container"
                   type="button"
