@@ -99,6 +99,7 @@ export function CredentialPreviewStatusBar(props: Readonly<{
             data-testid="credential-preview-status"
             aria-busy={actionsDisabled || undefined}
             onClick={keepPreviewOpen}
+            onKeyDown={keepPreviewOpen}
         >
             <div className={VCStyles.cardView.previewStatusHeader}>
                 <div className="min-w-0 flex-1">

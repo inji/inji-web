@@ -29,6 +29,10 @@ export function StatusInformationControl(props: Readonly<{testId: string}>) {
                     id={statusInfo.popupId}
                     popupRef={statusInfo.popupRef}
                     onActivate={statusInfo.stopActivation}
+                    popupStyle={statusInfo.popupStyle}
+                    caretStyle={statusInfo.caretStyle}
+                    caretInnerStyle={statusInfo.caretInnerStyle}
+                    placement={statusInfo.placement}
                 />
             )}
         </div>
