@@ -217,7 +217,7 @@ mvn clean package -DskipTests
 ### Run via JAR (recommended for CI)
 
 ```bash
-java -jar target/uitest-injiweb-0.15.0-SNAPSHOT.jar
+java -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
 ```
 
 Override properties at runtime:
@@ -225,14 +225,14 @@ Override properties at runtime:
 ```bash
 TEST_URL=https://injiweb.dev.mosip.net/ \
 java -Dcucumber.filter.tags="@smoke" \
-     -jar target/uitest-injiweb-0.18.0-SNAPSHOT.jar
+     -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
 ```
 
 Run a specific feature file or line:
 
 ```bash
 java -Dcucumber.features="src/test/resources/featurefiles/downloadMosipCredentials.feature:31" \
-     -jar target/uitest-injiweb-0.15.0-SNAPSHOT.jar
+     -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
 ```
 
 ---
@@ -279,16 +279,16 @@ java -Dcucumber.features="src/test/resources/featurefiles/downloadMosipCredentia
    - Open the **Maven** side panel → `uitest-injiweb > Plugins > exec` → or use the terminal:
    ```bash
    mvn clean package -DskipTests
-   java -jar target/uitest-injiweb-0.18.0-SNAPSHOT.jar
+   java -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
    ```
 5. **Run with a tag filter** (terminal):
    ```bash
-   java -Dcucumber.filter.tags="@smoke" -jar target/uitest-injiweb-0.18.0-SNAPSHOT.jar
+   java -Dcucumber.filter.tags="@smoke" -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
    ```
 6. **Run a single feature file** (terminal):
    ```bash
    java -Dcucumber.features="src/test/resources/featurefiles/downloadMosipCredentials.feature" \
-        -jar target/uitest-injiweb-0.18.0-SNAPSHOT.jar
+        -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
    ```
 
 ---
@@ -335,7 +335,7 @@ curl --location 'https://oauth2.googleapis.com/token' \
 4. Control parallel thread count with `browserStackRunThreadCount` (max 5 for most plans).
 5. Run:
    ```bash
-   java -jar target/uitest-injiweb-0.18.0-SNAPSHOT.jar
+   java -jar target/uitest-injiweb-1.0.0-rc.2-SNAPSHOT.jar
    ```
 
 ---
