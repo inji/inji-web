@@ -58,4 +58,6 @@ public class InjiWebConstants {
 	public static final String InsurancePdfVerificationLimitFormat = "This credential is limited to a maximum of %s verifications";
 	public static final String EsignetSendOtpFailedMessage = "Unable to send OTP. Please try again.";
 	public static final String EsignetInvalidOtpMessage = "Please enter valid OTP.";
+
+	public static final String CredentialStatusRevoked = "Revoked";
 }

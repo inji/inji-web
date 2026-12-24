@@ -19,6 +19,7 @@ public class Loginpage extends BasePage {
 
 	private WebDriver driver;
 	private static final By SUBMIT_BUTTON = By.xpath("//button[@data-testid='btn-submit-passcode']");
+    private static final String LAST_CARD = "(//div[@data-testid='vc-card-view'])[last()]";
 
 	public Loginpage(WebDriver driver) {
 		this.driver = driver;
@@ -580,15 +581,46 @@ public class Loginpage extends BasePage {
 	}
 
 	public void deleteLastStoredCredentialCard() {
-		clickOnElement(driver,
-				By.xpath("(//div[@data-testid='vc-card-view'])[last()]//button[@data-testid='icon-mini-view-card-menu']"),
-				"Click ellipsis menu icon for the most recently added credential card");
-		clickOnElement(driver,
-				By.xpath("(//div[@data-testid='vc-card-view'])[last()]//button[@data-testid='menu-item-delete']"),
-				"Click 'Delete' option in card menu for the most recently added credential card");
+		clickLastCardMenuItem("delete", "Click 'Delete' option in card menu for the most recently added credential card");
 		clickOnElement(driver,
 				By.xpath("//button[@data-testid='btn-confirm']"),
 				"Click 'Confirm' button on delete confirmation modal");
+	}
+
+	private void clickLastCardMenuItem(String menuItemId, String description) {
+		clickOnElement(driver,
+				By.xpath(LAST_CARD + "//button[@data-testid='icon-mini-view-card-menu']"),
+				"Click ellipsis menu icon for the most recently added credential card");
+		clickOnElement(driver,
+				By.xpath(LAST_CARD + "//button[@data-testid='menu-item-" + menuItemId + "']"),
+				description);
+	}
+
+	public void downloadLastStoredCredentialCard() {
+		clickLastCardMenuItem("download", "Click 'Download' option in card menu for the most recently added credential card");
+	}
+
+	public void checkStatusOfLastStoredCredentialCard() {
+		clickLastCardMenuItem("check-status", "Click 'Check status' option in card menu for the most recently added credential card");
+	}
+
+	/** Waits for the status check to finish, then returns the label shown on the last card (e.g. "Revoked"). */
+	public String getLastStoredCredentialCardStatusLabel() {
+		By label = By.xpath(LAST_CARD + "//span[@data-testid='credential-status-label']");
+		return new WebDriverWait(driver, Duration.ofSeconds(getConfiguredWaitTimeInSeconds()))
+				.until(ExpectedConditions.visibilityOfElementLocated(label)).getText().trim();
+	}
+
+	/**
+	 * Waits without leaving the browser session silent: BrowserStack closes a session that gets no command
+	 * for its idle timeout (90s by default).
+	 */
+	public void waitKeepingSessionAlive(int seconds) throws InterruptedException {
+		long deadline = System.currentTimeMillis() + seconds * 1000L;
+		while (System.currentTimeMillis() < deadline) {
+			Thread.sleep(Math.clamp(deadline - System.currentTimeMillis(), 0L, 10_000L));
+			driver.getTitle();
+		}
 	}
 
 	public Boolean isProfileDropDownOptionsDisplayed() {
