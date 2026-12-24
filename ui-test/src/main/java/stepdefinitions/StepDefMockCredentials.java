@@ -6,6 +6,7 @@ import io.cucumber.java.en.When;
 import org.openqa.selenium.WebDriver;
 
 import java.io.File;
+import java.nio.file.Files;
 
 import base.BasePage;
 import pages.HomePage;
@@ -137,11 +138,32 @@ public class StepDefMockCredentials {
 	@Then("user downloads the stored credential card as PDF")
 	public void user_downloads_the_stored_credential_card_as_pdf() throws Exception {
 		DownloadedFileContext.clear();
+		String pdfName = InjiWebConfigManager.getproperty("mockRevocationPdfName");
+		int timeoutSeconds = BasePage.getConfiguredWaitTimeInSeconds();
+		File localPdf = new File(new File(System.getProperty("user.dir"), "downloads"), pdfName);
+		if (!BaseTest.isBrowserStackRunEnabled()) {
+			Files.deleteIfExists(localPdf.toPath());
+		}
 		loginpage.downloadLastStoredCredentialCard();
-		File pdfFile = InjiWebUtil.waitAndDownloadFile(baseTest.getJse(),
-				InjiWebConfigManager.getproperty("mockRevocationPdfName"),
-				BasePage.getConfiguredWaitTimeInSeconds(), 2000);
+		File pdfFile;
+		if (BaseTest.isBrowserStackRunEnabled()) {
+			pdfFile = InjiWebUtil.waitAndDownloadFile(baseTest.getJse(), pdfName, timeoutSeconds, 2000);
+		} else {
+			pdfFile = waitForLocalDownload(localPdf, timeoutSeconds);
+		}
 		DownloadedFileContext.setDownloadedFile(pdfFile);
+	}
+
+	private File waitForLocalDownload(File targetFile, int timeoutSeconds) throws InterruptedException {
+		long deadline = System.currentTimeMillis() + (timeoutSeconds * 1000L);
+		while (System.currentTimeMillis() < deadline) {
+			if (targetFile.exists() && targetFile.length() > 0) {
+				return targetFile;
+			}
+			Thread.sleep(1000);
+		}
+		throw new IllegalStateException(
+				"PDF file not found in local downloads directory: " + targetFile.getAbsolutePath());
 	}
 
 	@Then("user decodes the QR code from the downloaded PDF")

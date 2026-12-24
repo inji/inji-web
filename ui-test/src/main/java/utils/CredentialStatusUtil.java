@@ -36,6 +36,7 @@ import com.google.zxing.MultiFormatReader;
  * Flow: PDF -> QR text -> mimoto /authorize (datashare fetch) -> vp_token -> credentialStatus -> Certify status API.
  */
 public class CredentialStatusUtil {
+	private static final int HTTP_TIMEOUT_MS = 30_000;
 
 	/** Holds the fields of the VC's credentialStatus entry that are needed to change its status. */
 	public static class StatusEntry {
@@ -124,6 +125,8 @@ public class CredentialStatusUtil {
 				+ "&redirect_uri=" + enc(verifierUrl);
 
 		HttpURLConnection conn = (HttpURLConnection) new URL(authorizeUrl + "?" + query).openConnection();
+		conn.setConnectTimeout(HTTP_TIMEOUT_MS);
+		conn.setReadTimeout(HTTP_TIMEOUT_MS);
 		conn.setInstanceFollowRedirects(false);
 		conn.setRequestMethod("GET");
 		int code = conn.getResponseCode();
@@ -177,6 +180,8 @@ public class CredentialStatusUtil {
 
 		HttpURLConnection conn = (HttpURLConnection) new URL(entry.certifyBaseUrl + InjiWebConfigManager.getproperty("certifyCredentialStatusEndpoint"))
 				.openConnection();
+		conn.setConnectTimeout(HTTP_TIMEOUT_MS);
+		conn.setReadTimeout(HTTP_TIMEOUT_MS);
 		conn.setRequestMethod("POST");
 		conn.setRequestProperty("Content-Type", "application/json");
 		conn.setDoOutput(true);
